@@ -38,6 +38,9 @@ class AppNotificationService {
     var notificationsAllowed = true;
     var exactAllowed = false;
     final android = _plugin.resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>();
+    if (defaultTargetPlatform == TargetPlatform.windows && !MsixUtils.hasPackageIdentity()) {
+      throw StateError('Install the signed Windows MSIX package to enable scheduled notifications. The ZIP debug build has no package identity.');
+    }
     if (android != null) {
       notificationsAllowed = await android.requestNotificationsPermission() ?? false;
       exactAllowed = await android.canScheduleExactNotifications() ?? false;
@@ -56,7 +59,13 @@ class AppNotificationService {
     await initialize();
     final android = _plugin.resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>();
     if (android == null) {
-      return {'notificationsAllowed': null, 'exactAlarmsAllowed': null, 'platform': defaultTargetPlatform.name};
+      final packaged = defaultTargetPlatform == TargetPlatform.windows && MsixUtils.hasPackageIdentity();
+      return {
+        'notificationsAllowed': packaged,
+        'windowsPackaged': packaged,
+        'exactAlarmsAllowed': null,
+        'platform': defaultTargetPlatform.name,
+      };
     }
     return {
       'notificationsAllowed': await android.areNotificationsEnabled() ?? false,
@@ -70,6 +79,9 @@ class AppNotificationService {
     var notificationsAllowed = true;
     var exactAllowed = false;
     final android = _plugin.resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>();
+    if (defaultTargetPlatform == TargetPlatform.windows && !MsixUtils.hasPackageIdentity()) {
+      throw StateError('Install the signed Windows MSIX package to enable scheduled notifications. The ZIP debug build has no package identity.');
+    }
     if (android != null) {
       if (requestPermission) {
         final permission = await this.requestPermissions();
@@ -104,6 +116,9 @@ class AppNotificationService {
     required String body,
   }) async {
     await initialize();
+    if (defaultTargetPlatform == TargetPlatform.windows && !MsixUtils.hasPackageIdentity()) {
+      throw StateError('Install the signed Windows MSIX package to enable scheduled timer notifications.');
+    }
     await _plugin.cancel(idFor('timer:$id'));
     if (!at.isAfter(DateTime.now())) return;
     await _plugin.zonedSchedule(
