@@ -510,11 +510,18 @@ class TaskRepository {
     final taskRows = await _database.query('tasks', orderBy: 'created_at ASC');
     final documents = await listDocuments();
     documents.removeWhere((key, value) => key.startsWith('app_lock.'));
+    final historyRows = await _database.query('task_history', orderBy: 'id ASC');
     return {
       'schemaVersion': 1,
       'exportedAt': DateTime.now().toUtc().toIso8601String(),
       'tasks': taskRows.map((row) => _taskFromRow(row).toJson()).toList(),
       'categories': await listCategories(),
+      'history': historyRows.map((row) => {
+        'taskId': row['task_id'],
+        'action': row['action'],
+        'snapshot': jsonDecode(row['snapshot_json'] as String),
+        'createdAt': row['created_at'],
+      }).toList(),
       'documents': documents,
     };
   }
@@ -543,6 +550,7 @@ class TaskRepository {
       if (encoded.length > 2 * 1024 * 1024) throw const FormatException('Backup contains a module record larger than 2 MB.');
       importedDocuments[key] = entry.value;
     }
+    final importedHistory = _parseHistory(value['history']);
     final importedCategories = <String, String>{'general': 'General'};
     final rawCategories = value['categories'];
     if (rawCategories != null) {
@@ -572,6 +580,7 @@ class TaskRepository {
     return {
       'tasks': {'current': currentTasks.length, 'incoming': importedTasks.length, 'added': addedTasks, 'changed': changedTasks, 'removed': removedTasks, 'unchanged': importedTasks.length - addedTasks - changedTasks},
       'documents': {'current': currentDocuments.length, 'incoming': importedDocuments.length, 'added': addedDocs, 'changed': changedDocs, 'removed': removedDocs, 'unchanged': importedDocuments.length - addedDocs - changedDocs},
+      'history': {'current': (await _database.query('task_history')).length, 'incoming': importedHistory.length},
       'categories': {'current': currentCategories.length, 'incoming': importedCategories.length, 'added': importedCategories.difference(currentCategories.toSet()).length, 'removed': currentCategories.where((name) => !importedCategories.contains(name)).length},
     };
   }
