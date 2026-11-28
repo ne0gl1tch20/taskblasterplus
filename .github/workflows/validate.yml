@@ -35,4 +35,4 @@ jobs:
           test -s assets/web/index.html
           node tool/validate_web.mjs
       - name: Validate generated Android runner setup script
-        run: python -m py_compile tool/prepare_android.py
+        run: python -m py_compile tool/prepare_android.py tool/prepare_windows.py
