@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
@@ -9,6 +10,7 @@ class TaskRepository {
   TaskRepository(this._file);
 
   final File _file;
+  Future<void> _writeQueue = Future<void>.value();
 
   static Future<TaskRepository> openDefault() async {
     final directory = await getApplicationSupportDirectory();
@@ -16,13 +18,33 @@ class TaskRepository {
     return TaskRepository(File('${directory.path}/tasks-v1.json'));
   }
 
+  /// Serializes read-modify-write operations so concurrent bridge requests
+  /// cannot silently overwrite one another.
+  Future<T> _serialize<T>(Future<T> Function() operation) async {
+    final previous = _writeQueue;
+    final release = Completer<void>();
+    _writeQueue = release.future;
+    await previous;
+    try {
+      return await operation();
+    } finally {
+      release.complete();
+    }
+  }
+
   Future<List<Task>> getAll() async {
+    await _writeQueue;
+    return _readAll();
+  }
+
+  Future<List<Task>> _readAll() async {
     if (!await _file.exists()) return <Task>[];
     final source = await _file.readAsString();
     if (source.trim().isEmpty) return <Task>[];
 
     final decoded = jsonDecode(source);
-    if (decoded is! Map<String, dynamic> || decoded['schemaVersion'] != 1 ||
+    if (decoded is! Map<String, dynamic> ||
+        decoded['schemaVersion'] != 1 ||
         decoded['tasks'] is! List) {
       throw const FormatException('Saved task data has an unsupported format.');
     }
@@ -54,28 +76,32 @@ class TaskRepository {
     String notes = '',
     TaskPriority priority = TaskPriority.normal,
     DateTime? dueAt,
-  }) async {
-    final cleanTitle = title.trim();
-    if (cleanTitle.isEmpty || cleanTitle.length > 160) {
-      throw ArgumentError('Task title must contain 1 to 160 characters.');
-    }
-    if (notes.length > 5000) throw ArgumentError('Notes cannot exceed 5000 characters.');
+  }) {
+    return _serialize(() async {
+      final cleanTitle = title.trim();
+      if (cleanTitle.isEmpty || cleanTitle.length > 160) {
+        throw ArgumentError('Task title must contain 1 to 160 characters.');
+      }
+      if (notes.length > 5000) {
+        throw ArgumentError('Notes cannot exceed 5000 characters.');
+      }
 
-    final now = DateTime.now().toUtc();
-    final task = Task(
-      id: 'task-${now.microsecondsSinceEpoch}',
-      title: cleanTitle,
-      notes: notes.trim(),
-      priority: priority,
-      createdAt: now,
-      updatedAt: now,
-      dueAt: dueAt?.toUtc(),
-      isCompleted: false,
-    );
-    final tasks = await getAll();
-    tasks.add(task);
-    await _save(tasks);
-    return task;
+      final now = DateTime.now().toUtc();
+      final task = Task(
+        id: 'task-${now.microsecondsSinceEpoch}',
+        title: cleanTitle,
+        notes: notes.trim(),
+        priority: priority,
+        createdAt: now,
+        updatedAt: now,
+        dueAt: dueAt?.toUtc(),
+        isCompleted: false,
+      );
+      final tasks = await _readAll();
+      tasks.add(task);
+      await _save(tasks);
+      return task;
+    });
   }
 
   Future<Task> update({
@@ -84,48 +110,56 @@ class TaskRepository {
     required String notes,
     required TaskPriority priority,
     DateTime? dueAt,
-  }) async {
-    final cleanTitle = title.trim();
-    if (cleanTitle.isEmpty || cleanTitle.length > 160) {
-      throw ArgumentError('Task title must contain 1 to 160 characters.');
-    }
-    if (notes.length > 5000) throw ArgumentError('Notes cannot exceed 5000 characters.');
+  }) {
+    return _serialize(() async {
+      final cleanTitle = title.trim();
+      if (cleanTitle.isEmpty || cleanTitle.length > 160) {
+        throw ArgumentError('Task title must contain 1 to 160 characters.');
+      }
+      if (notes.length > 5000) {
+        throw ArgumentError('Notes cannot exceed 5000 characters.');
+      }
 
-    final tasks = await getAll();
-    final index = tasks.indexWhere((task) => task.id == id);
-    if (index < 0) throw StateError('Task not found.');
-    final updated = tasks[index].copyWith(
-      title: cleanTitle,
-      notes: notes.trim(),
-      priority: priority,
-      dueAt: dueAt?.toUtc(),
-      clearDueAt: dueAt == null,
-      updatedAt: DateTime.now().toUtc(),
-    );
-    tasks[index] = updated;
-    await _save(tasks);
-    return updated;
+      final tasks = await _readAll();
+      final index = tasks.indexWhere((task) => task.id == id);
+      if (index < 0) throw StateError('Task not found.');
+      final updated = tasks[index].copyWith(
+        title: cleanTitle,
+        notes: notes.trim(),
+        priority: priority,
+        dueAt: dueAt?.toUtc(),
+        clearDueAt: dueAt == null,
+        updatedAt: DateTime.now().toUtc(),
+      );
+      tasks[index] = updated;
+      await _save(tasks);
+      return updated;
+    });
   }
 
-  Future<Task> setCompleted(String id, bool completed) async {
-    final tasks = await getAll();
-    final index = tasks.indexWhere((task) => task.id == id);
-    if (index < 0) throw StateError('Task not found.');
-    final updated = tasks[index].copyWith(
-      isCompleted: completed,
-      updatedAt: DateTime.now().toUtc(),
-    );
-    tasks[index] = updated;
-    await _save(tasks);
-    return updated;
+  Future<Task> setCompleted(String id, bool completed) {
+    return _serialize(() async {
+      final tasks = await _readAll();
+      final index = tasks.indexWhere((task) => task.id == id);
+      if (index < 0) throw StateError('Task not found.');
+      final updated = tasks[index].copyWith(
+        isCompleted: completed,
+        updatedAt: DateTime.now().toUtc(),
+      );
+      tasks[index] = updated;
+      await _save(tasks);
+      return updated;
+    });
   }
 
-  Future<void> delete(String id) async {
-    final tasks = await getAll();
-    final count = tasks.length;
-    tasks.removeWhere((task) => task.id == id);
-    if (tasks.length == count) throw StateError('Task not found.');
-    await _save(tasks);
+  Future<void> delete(String id) {
+    return _serialize(() async {
+      final tasks = await _readAll();
+      final count = tasks.length;
+      tasks.removeWhere((task) => task.id == id);
+      if (tasks.length == count) throw StateError('Task not found.');
+      await _save(tasks);
+    });
   }
 
   Future<void> _save(List<Task> tasks) async {
