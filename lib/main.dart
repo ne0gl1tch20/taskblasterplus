@@ -56,8 +56,8 @@ class _AppHostState extends State<AppHost> {
             'TaskBlasterBridge',
             onMessageReceived: (message) => unawaited(_handleMessage(message.message)),
           );
-        await controller.loadFlutterAsset('assets/web/index.html');
         _androidController = controller;
+        await controller.loadFlutterAsset('assets/web/index.html');
       } else if (Platform.isWindows) {
         final controller = windows_web.WebviewController();
         await controller.initialize();
@@ -65,9 +65,9 @@ class _AppHostState extends State<AppHost> {
         _windowsMessages = controller.webMessage.listen(
           (message) => unawaited(_handleMessage(jsonEncode(message))),
         );
+        _windowsController = controller;
         final html = await rootBundle.loadString('assets/web/index.html');
         await controller.loadStringContent(html);
-        _windowsController = controller;
       } else {
         throw UnsupportedError('TaskBlasterPlus currently supports Android and Windows.');
       }
