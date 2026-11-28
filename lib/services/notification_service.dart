@@ -22,7 +22,7 @@ class AppNotificationService {
       android: AndroidInitializationSettings('@mipmap/ic_launcher'),
       windows: WindowsInitializationSettings(
         appName: 'TaskBlasterPlus',
-        appUserModelId: 'com.taskblasterplus.app',
+        appUserModelId: 'TaskBlasterPlus.TaskBlasterPlus',
         guid: '8d5f3b2a-6f18-4e91-9b37-2c85bdbd9f41',
       ),
     );
