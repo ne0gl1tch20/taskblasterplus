@@ -610,6 +610,9 @@ class TaskRepository {
         if (key.startsWith('app_lock.')) {
           throw const FormatException('Backups must not contain app-lock credentials.');
         }
+        if (key == 'workspace.rollback') {
+          throw const FormatException('Backups must not contain internal rollback snapshots.');
+        }
         final encoded = jsonEncode(entry.value);
         if (encoded.length > 2 * 1024 * 1024) throw const FormatException('Backup contains a module record larger than 2 MB.');
         importedDocuments[key] = encoded;
