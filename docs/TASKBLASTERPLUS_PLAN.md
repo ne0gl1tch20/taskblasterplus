@@ -485,11 +485,15 @@ Milestones are ordered by dependency. Do not start broad feature work before the
 
 ### Milestone 2 — Task manager
 
-- [ ] Implement database and migrations.
-- [ ] Implement Dart task models, repositories and validation.
-- [ ] Implement task CRUD, categories, priorities, due dates, search and filters.
-- [ ] Add dashboard statistics and task history.
+- [ ] Replace the initial versioned JSON-file store with SQLite and schema migrations.
+- [x] Implement Dart task model, local repository and input validation (initial JSON-backed implementation).
+- [ ] Implement categories/tags, upcoming/overdue views and task history.
+- [x] Implement create, edit, complete, reopen and delete through the validated Dart bridge.
+- [x] Implement All, To do, Today and Completed filters, search and summary counts.
 - [ ] Add backup/export and restore/import.
+- [ ] Verify restart persistence and platform behavior on Android and Windows.
+
+**Current implementation:** tasks are stored locally in an application-support JSON file by Dart. This is a working persistence step, not the planned final SQLite database. The UI communicates through `tasks.list`, `tasks.create`, `tasks.update`, `tasks.complete` and `tasks.delete`. Automated repository tests cover creation, reload, validation, update, completion, deletion and corrupted-file rejection.
 
 **Exit criteria:** task workflows are fully functional offline and survive restarts on both platforms.
 
@@ -572,4 +576,4 @@ A feature is complete only when:
 
 ---
 
-**Current status:** Milestone 0 is in progress. The first host/UI/bridge scaffold and CI workflow definitions are committed; native runner generation, CI results and on-device/desktop bridge round-trip checks are still pending. Do not describe later modules as implemented until their code and acceptance checks exist.
+**Current status:** Milestone 0 remains in progress because native runner generation, CI results and on-device/desktop bridge round-trip checks are pending. The first task-manager implementation has also been started ahead of the milestone sequence: Dart-backed local JSON persistence, task CRUD, priorities, due dates, search, filters and summary counts are committed, with repository tests. SQLite, broader task views, backup/restore and platform verification remain outstanding. Do not describe later modules as implemented until their code and acceptance checks exist.
