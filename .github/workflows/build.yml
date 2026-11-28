@@ -20,6 +20,8 @@ jobs:
           cache: true
       - name: Generate Android runner
         run: flutter create --platforms=android --project-name taskblasterplus .
+      - name: Configure Android notifications and biometric host
+        run: python tool/prepare_android.py
       - name: Build APK
         run: |
           flutter pub get
