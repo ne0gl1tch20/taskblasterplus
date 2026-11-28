@@ -110,17 +110,30 @@ void main() {
     expect(tasks.single.id, 'legacy-task-1');
     expect(tasks.single.title, 'Migrated task');
     expect(await legacyFile.exists(), isTrue);
+
+    await repository.delete('legacy-task-1');
+    await repository.close();
+    repository = await TaskRepository.openAt(
+      factory: databaseFactoryFfi,
+      path: databasePath,
+      legacyFile: legacyFile,
+    );
+    expect(await repository.getAll(), isEmpty);
   });
 
   test('rejects corrupted legacy JSON without deleting the source file', () async {
     final legacyFile = File('${directory.path}/tasks-v1.json');
     await legacyFile.writeAsString('not json');
     await repository.close();
+    repository = await TaskRepository.openAt(
+      factory: databaseFactoryFfi,
+      path: databasePath,
+    );
 
     await expectLater(
       TaskRepository.openAt(
         factory: databaseFactoryFfi,
-        path: databasePath,
+        path: '${directory.path}/broken.db',
         legacyFile: legacyFile,
       ),
       throwsFormatException,
