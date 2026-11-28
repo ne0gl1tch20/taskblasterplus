@@ -326,6 +326,13 @@ class TaskRepository {
     });
   }
 
+  Future<void> rollbackWorkspace() async {
+    await _writeQueue;
+    final rows = await _database.query('app_meta', columns: ['value'], where: 'key = ?', whereArgs: ['workspace_snapshot'], limit: 1);
+    if (rows.isEmpty) throw StateError('No workspace snapshot is available.');
+    await importWorkspace(jsonDecode(rows.single['value'] as String));
+  }
+
   Future<void> deleteDocument(String key) {
     return _serialize(() async {
       _validateDocumentKey(key);
@@ -373,6 +380,23 @@ class TaskRepository {
         importedDocuments[key] = jsonEncode(entry.value);
       }
       await _database.transaction((transaction) async {
+        final currentTasks = await transaction.query('tasks');
+        final currentDocuments = await transaction.query('app_documents');
+        final snapshot = jsonEncode({
+          'schemaVersion': 1,
+          'exportedAt': DateTime.now().toUtc().toIso8601String(),
+          'tasks': currentTasks.map((row) => _taskFromRow(row).toJson()).toList(),
+          'documents': {
+            for (final row in currentDocuments)
+              if (!(row['key'] as String).startsWith('app_lock.'))
+                row['key'] as String: jsonDecode(row['value'] as String),
+          },
+        });
+        await transaction.insert(
+          'app_meta',
+          {'key': 'workspace_snapshot', 'value': snapshot},
+          conflictAlgorithm: ConflictAlgorithm.replace,
+        );
         await transaction.delete('tasks');
         await transaction.delete('app_documents');
         for (final task in importedTasks) {
