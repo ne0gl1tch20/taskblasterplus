@@ -141,7 +141,7 @@ class AppNotificationService {
     final time = alarm['time'];
     final repeat = alarm['repeat'];
     final enabled = alarm['enabled'] == true;
-    if (id is! String || id.isEmpty || time is! String || !RegExp(r'^([01]\\d|2[0-3]):[0-5]\\d$').hasMatch(time)) {
+    if (id is! String || id.isEmpty || time is! String || !RegExp(r'^([01]\d|2[0-3]):[0-5]\d$').hasMatch(time)) {
       throw const FormatException('Alarm data is invalid.');
     }
     await cancelAlarm(id);
@@ -201,7 +201,7 @@ class AppNotificationService {
     required String repeat,
     int days = 14,
   }) {
-    if (!RegExp(r'^([01]\\d|2[0-3]):[0-5]\\d$').hasMatch(time)) {
+    if (!RegExp(r'^([01]\d|2[0-3]):[0-5]\d$').hasMatch(time)) {
       throw const FormatException('Time must use HH:MM.');
     }
     if (!['once', 'daily', 'weekdays'].contains(repeat)) {
