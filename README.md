@@ -6,9 +6,9 @@ An offline-first productivity workspace for Android and Windows.
 
 ## Project status
 
-Milestone 0 is in progress. The repository contains the initial Flutter package, shared HTML landing screen, Android WebView and Windows WebView2 host paths, a versioned bridge ping, bridge protocol tests and starter GitHub Actions workflows.
+The initial Flutter host and shared WebView UI scaffold are committed. The first task-manager flow is now implemented: create, edit, complete, reopen, delete, search, filters, priority and due dates. Dart stores tasks locally in a versioned JSON file in the application-support directory.
 
-The native Android/Windows runner folders and actual platform builds still need to be generated and verified. Tasks, quizzes, app lock and utilities are planned, not implemented yet.
+This JSON store is an initial persistence implementation. SQLite migrations, categories, backup/restore, Android/Windows runner generation and real device/desktop verification are still pending. Quiz, app lock and focus utilities are planned, not implemented.
 
 ## Development
 
@@ -23,8 +23,8 @@ flutter run -d android
 flutter run -d windows
 ```
 
-Windows development also requires Visual Studio with the Desktop development with C++ workload and the Microsoft Edge WebView2 Runtime.
+Windows development requires Visual Studio with the Desktop development with C++ workload and the Microsoft Edge WebView2 Runtime.
 
 ## Source of truth
 
-See [the implementation plan](docs/TASKBLASTERPLUS_PLAN.md). Update its milestone checklist when implementation and acceptance checks are complete.
+See [the implementation plan](docs/TASKBLASTERPLUS_PLAN.md). Update its milestone checklist only when implementation and acceptance checks are complete.
