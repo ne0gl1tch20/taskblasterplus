@@ -198,6 +198,11 @@ void main() {
         ['deleted', 'completed', 'updated', 'created']);
     expect((history.first['snapshot'] as Map)['title'], 'Edited history task');
     expect((await repository.getAll()), isEmpty);
+    final backup = await repository.exportWorkspace();
+    await repository.create(title: 'Temporary');
+    await repository.importWorkspace(backup);
+    expect((await repository.getTaskHistory(taskId: task.id)).map((entry) => entry['action']).toList(),
+        ['deleted', 'completed', 'updated', 'created']);
   });
 
   test('previews backup changes without mutating live workspace', () async {
