@@ -298,6 +298,7 @@
     currentPage = page;
     $('#taskView').hidden = page !== 'tasks';
     $('#moduleView').hidden = page === 'tasks';
+    $('.primary-nav').hidden = page === 'lock';
     document.querySelectorAll('[data-page]').forEach(button => button.classList.toggle('active', button.dataset.page === page));
     if (page !== 'tasks') renderModule(page);
   }
