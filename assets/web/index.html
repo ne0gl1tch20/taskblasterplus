@@ -484,7 +484,7 @@
     if(changed)await putDoc('alarms.list',alarms);
     host.innerHTML=(alarms||[]).map(a=>'<div class="question-card"><b>'+escapeHtml(a.time)+'</b> · '+escapeHtml(a.label||'Alarm')+' <span class="helper">('+escapeHtml(a.repeat)+')</span> <span class="tag">'+(a.enabled?'Scheduled':'Completed / disabled')+'</span> <button class="mini" data-remove-alarm="'+escapeHtml(a.id)+'">×</button></div>').join('')||'No alarms saved.';
     const status=await send('notifications.status');
-    $('#alarmStatus').textContent=status.ok?(status.result.notificationsAllowed?'System notifications are available. Android exact alarms: '+(status.result.exactAlarmsAllowed?'allowed':'not allowed, using inexact timing')+'.':'Notifications are disabled in system settings.'):'Notification status unavailable.';
+    $('#alarmStatus').textContent=status.ok?(status.result.platform==='windows'?'Windows notification delivery is controlled by Windows Settings.':'System notifications: '+(status.result.notificationsAllowed?'enabled':'disabled')+'. Android exact alarms: '+(status.result.exactAlarmsAllowed?'allowed':'not allowed, using inexact timing')+'.'):'Notification status unavailable.';
     host.querySelectorAll('[data-remove-alarm]').forEach(button=>button.onclick=async()=>{const id=button.dataset.removeAlarm;await send('alarms.cancel',{id});const next=(alarms||[]).filter(item=>item.id!==id);await putDoc('alarms.list',next);loadAlarms();});
   }
   $('#refreshAlarms').onclick=async()=>{try{await syncAlarms(true);$('#alarmStatus').textContent='Alarm notifications scheduled with the operating system.';await loadAlarms();notify('Alarms refreshed');}catch(error){$('#alarmStatus').textContent=error.message;}};
