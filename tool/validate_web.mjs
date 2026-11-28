@@ -2,9 +2,9 @@ import { readFileSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 
 const html = readFileSync('assets/web/index.html', 'utf8');
-const scripts = [...html.matchAll(/<script(?:\\s[^>]*)?>([\\s\\S]*?)<\\/script>/gi)];
+const scripts = [...html.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/gi)];
 if (scripts.length !== 1) {
-  throw new Error(`Expected one bundled application script, found ${scripts.length}.`);
+  throw new Error(\`Expected one bundled application script, found \${scripts.length}.\`);
 }
 
 const checked = spawnSync(process.execPath, ['--check'], {
@@ -22,7 +22,7 @@ for (const required of [
   'data-filter="overdue"',
   'prefers-reduced-motion',
 ]) {
-  if (!html.includes(required)) throw new Error(`Missing required web UI contract: ${required}`);
+  if (!html.includes(required)) throw new Error(\`Missing required web UI contract: \${required}\`);
 }
 
 if (/<script[^>]+src=["']https?:/i.test(html)) {
