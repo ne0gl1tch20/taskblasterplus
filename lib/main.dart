@@ -8,6 +8,8 @@ import 'package:flutter/foundation.dart';
 import 'package:crypto/crypto.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter/services.dart';
+import 'package:local_auth/local_auth.dart';
+import 'package:taskblasterplus/services/notification_service.dart';
 import 'package:taskblasterplus/bridge/bridge_protocol.dart';
 import 'package:taskblasterplus/modules/tasks/task.dart';
 import 'package:taskblasterplus/modules/tasks/task_repository.dart';
@@ -119,6 +121,17 @@ class _AppHostState extends State<AppHost> {
   Future<void> _initialize() async {
     try {
       _tasks ??= await TaskRepository.openDefault();
+      try {
+        await AppNotificationService.instance.initialize();
+        final savedAlarms = await _tasks!.getDocument('alarms.list');
+        if (savedAlarms is List) {
+          await AppNotificationService.instance.scheduleAlarms(
+            savedAlarms.whereType<Map>().map((item) => Map<String, dynamic>.from(item)).toList(),
+          );
+        }
+      } catch (_) {
+        // Core task access remains available when notification permissions are denied.
+      }
       if (Platform.isAndroid) {
         final controller = android_web.WebViewController();
         await controller.setJavaScriptMode(android_web.JavaScriptMode.unrestricted);
@@ -206,14 +219,14 @@ class _AppHostState extends State<AppHost> {
         if (method.startsWith('app.lock.')) rethrow;
         lockSalt = null;
       }
-      if (lockSalt != null && !_unlocked && !['app.ping', 'app.lock.status', 'app.lock.unlock'].contains(method)) {
+      if (lockSalt != null && !_unlocked && !['app.ping', 'app.lock.status', 'app.lock.unlock', 'app.lock.biometric.unlock'].contains(method)) {
         throw const _BridgeFailure('LOCKED', 'Unlock TaskBlasterPlus to continue.');
       }
       Object result;
       switch (method) {
         case 'app.lock.status':
           final salt = await _secureStorage.read(key: 'taskblasterplus.pin.salt');
-          result = {'enabled': salt != null, 'unlocked': _unlocked || salt == null};
+          result = {'enabled': salt != null, 'unlocked': _unlocked || salt == null, 'biometricEnabled': await _secureStorage.read(key: 'taskblasterplus.biometric.enabled') == 'true'};
           break;
         case 'app.lock.configure':
           final pin = requiredValue('pin', String) as String;
@@ -246,6 +259,60 @@ class _AppHostState extends State<AppHost> {
           _unlocked = true;
           result = {'enabled': false};
           break;
+        case 'app.lock.biometric.status':
+          final auth = LocalAuthentication();
+          final supported = await auth.isDeviceSupported();
+          final biometrics = await auth.getAvailableBiometrics();
+          result = {
+            'enabled': await _secureStorage.read(key: 'taskblasterplus.biometric.enabled') == 'true',
+            'supported': supported,
+            'available': biometrics.map((item) => item.name).toList(),
+            'platform': Platform.isAndroid ? 'android' : 'windows',
+          };
+          break;
+        case 'app.lock.biometric.configure':
+          final pin = requiredValue('pin', String) as String;
+          if (await _secureStorage.read(key: 'taskblasterplus.pin.salt') == null) {
+            throw const _BridgeFailure('PIN_REQUIRED', 'Set an app PIN before enabling biometric unlock.');
+          }
+          await _verifyPin(pin);
+          final auth = LocalAuthentication();
+          if (!await auth.isDeviceSupported()) {
+            throw const _BridgeFailure('BIOMETRIC_UNAVAILABLE', 'This device does not support biometric or Windows Hello authentication.');
+          }
+          final authenticated = await auth.authenticate(
+            localizedReason: 'Confirm your identity to enable TaskBlasterPlus quick unlock.',
+            options: AuthenticationOptions(
+              biometricOnly: Platform.isAndroid,
+              persistAcrossBackgrounding: true,
+            ),
+          );
+          if (!authenticated) throw const _BridgeFailure('BIOMETRIC_CANCELLED', 'Authentication was cancelled.');
+          await _secureStorage.write(key: 'taskblasterplus.biometric.enabled', value: 'true');
+          result = {'enabled': true};
+          break;
+        case 'app.lock.biometric.unlock':
+          if (await _secureStorage.read(key: 'taskblasterplus.biometric.enabled') != 'true') {
+            throw const _BridgeFailure('BIOMETRIC_DISABLED', 'Biometric unlock is not enabled.');
+          }
+          final auth = LocalAuthentication();
+          final authenticated = await auth.authenticate(
+            localizedReason: 'Unlock TaskBlasterPlus.',
+            options: AuthenticationOptions(
+              biometricOnly: Platform.isAndroid,
+              persistAcrossBackgrounding: true,
+            ),
+          );
+          if (!authenticated) throw const _BridgeFailure('BIOMETRIC_CANCELLED', 'Authentication was cancelled.');
+          _unlocked = true;
+          result = {'unlocked': true};
+          break;
+        case 'app.lock.biometric.disable':
+          final pin = requiredValue('pin', String) as String;
+          await _verifyPin(pin);
+          await _secureStorage.delete(key: 'taskblasterplus.biometric.enabled');
+          result = {'enabled': false};
+          break;
         case 'app.lock.relock':
           _unlocked = false;
           result = {'locked': true};
@@ -271,6 +338,7 @@ class _AppHostState extends State<AppHost> {
             priority: priorityFrom(request.params['priority']),
             dueAt: dueDateFrom(request.params),
             tags: tagsFrom(request.params['tags']),
+            category: request.params['category'] is String ? request.params['category'] as String : 'General',
           );
           result = {'task': createdTask.toJson()};
           break;
@@ -296,6 +364,32 @@ class _AppHostState extends State<AppHost> {
           final completedTask = await repository.setCompleted(completeTaskId, completed);
           result = {'task': completedTask.toJson()};
           break;
+        case 'tasks.categories.list':
+          result = {'categories': await repository.listCategories()};
+          break;
+        case 'tasks.categories.create':
+          final name = requiredValue('name', String) as String;
+          await repository.createCategory(name);
+          result = {'created': name.trim(), 'categories': await repository.listCategories()};
+          break;
+        case 'tasks.categories.rename':
+          final oldName = requiredValue('oldName', String) as String;
+          final newName = requiredValue('newName', String) as String;
+          await repository.renameCategory(oldName, newName);
+          result = {'renamed': true, 'categories': await repository.listCategories()};
+          break;
+        case 'tasks.categories.delete':
+          final name = requiredValue('name', String) as String;
+          await repository.deleteCategory(name);
+          result = {'deleted': name, 'categories': await repository.listCategories()};
+          break;
+        case 'tasks.history.list':
+          final taskId = request.params['taskId'];
+          final limit = request.params['limit'] ?? 100;
+          if (taskId != null && taskId is! String) throw const FormatException('Task ID must be text.');
+          if (limit is! int) throw const FormatException('History limit must be an integer.');
+          result = {'history': await repository.getTaskHistory(taskId: taskId as String?, limit: limit)};
+          break;
         case 'documents.get':
           final key = requiredValue('key', String) as String;
           result = {'value': await repository.getDocument(key)};
@@ -319,6 +413,10 @@ class _AppHostState extends State<AppHost> {
         case 'workspace.export':
           result = await repository.exportWorkspace();
           break;
+        case 'workspace.previewImport':
+          if (!request.params.containsKey('backup')) throw const FormatException('Missing backup data.');
+          result = await repository.previewWorkspaceImport(request.params['backup']);
+          break;
         case 'workspace.rollback':
           await repository.rollbackWorkspace();
           result = {'rolledBack': true};
@@ -327,6 +425,43 @@ class _AppHostState extends State<AppHost> {
           if (!request.params.containsKey('backup')) throw const FormatException('Missing backup data.');
           await repository.importWorkspace(request.params['backup']);
           result = {'imported': true};
+          break;
+        case 'notifications.status':
+          result = await AppNotificationService.instance.status();
+          break;
+        case 'notifications.requestPermissions':
+          result = await AppNotificationService.instance.requestPermissions();
+          break;
+        case 'alarms.schedule':
+          final alarms = request.params['alarms'];
+          if (alarms is! List || alarms.any((item) => item is! Map)) {
+            throw const FormatException('Alarms must be a list of alarm records.');
+          }
+          await AppNotificationService.instance.scheduleAlarms(
+            alarms.map((item) => Map<String, dynamic>.from(item as Map)).toList(),
+            requestPermission: request.params['requestPermission'] == true,
+          );
+          result = {'scheduled': alarms.length};
+          break;
+        case 'alarms.cancel':
+          final alarmId = requiredValue('id', String) as String;
+          await AppNotificationService.instance.cancelAlarm(alarmId);
+          result = {'cancelled': alarmId};
+          break;
+        case 'notifications.timer.schedule':
+          final timerId = requiredValue('id', String) as String;
+          final atText = requiredValue('at', String) as String;
+          final at = DateTime.tryParse(atText);
+          if (at == null) throw const FormatException('Timer deadline is invalid.');
+          final title = request.params['title'] is String ? request.params['title'] as String : 'Timer finished';
+          final body = request.params['body'] is String ? request.params['body'] as String : 'Your timer is complete.';
+          await AppNotificationService.instance.scheduleTimer(id: timerId, at: at, title: title, body: body);
+          result = {'scheduled': true};
+          break;
+        case 'notifications.timer.cancel':
+          final timerId = requiredValue('id', String) as String;
+          await AppNotificationService.instance.cancelTimer(timerId);
+          result = {'cancelled': true};
           break;
         case 'quiz.validate':
           final quiz = request.params['quiz'];
