@@ -71,27 +71,45 @@ def patch_block(source, header, insertion):
 if gradle.suffix == ".kts":
     if "multiDexEnabled = true" not in text:
         text = patch_block(text, "defaultConfig", "        multiDexEnabled = true")
+    if "minSdk = 24" not in text:
+        text = re.sub(r"minSdk\\s*=\\s*flutter\\.minSdkVersion", "minSdk = 24", text)
     if "isCoreLibraryDesugaringEnabled = true" not in text:
-        text = patch_block(text, "android {", """    compileOptions {
+        block = "compileOptions" if "compileOptions {" in text else "android {"
+        insertion = """        isCoreLibraryDesugaringEnabled = true
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17""" if block == "compileOptions" else """    compileOptions {
         isCoreLibraryDesugaringEnabled = true
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
-    }""")
+    }"""
+        text = patch_block(text, block, insertion)
     dependency = 'coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")'
     if dependency not in text:
-        text = patch_block(text, "dependencies {", "    " + dependency)
+        if "dependencies {" in text:
+            text = patch_block(text, "dependencies {", "    " + dependency)
+        else:
+            text += "\\ndependencies {\\n    " + dependency + "\\n}\\n"
 else:
     if "multiDexEnabled true" not in text:
         text = patch_block(text, "defaultConfig", "        multiDexEnabled true")
+    if "minSdkVersion 24" not in text:
+        text = re.sub(r"minSdkVersion\\s+flutter\\.minSdkVersion", "minSdkVersion 24", text)
     if "coreLibraryDesugaringEnabled true" not in text:
-        text = patch_block(text, "android {", """    compileOptions {
+        block = "compileOptions" if "compileOptions {" in text else "android {"
+        insertion = """        coreLibraryDesugaringEnabled true
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17""" if block == "compileOptions" else """    compileOptions {
         coreLibraryDesugaringEnabled true
         sourceCompatibility JavaVersion.VERSION_17
         targetCompatibility JavaVersion.VERSION_17
-    }""")
+    }"""
+        text = patch_block(text, block, insertion)
     dependency = "coreLibraryDesugaring 'com.android.tools:desugar_jdk_libs:2.1.4'"
     if dependency not in text:
-        text = patch_block(text, "dependencies {", "    " + dependency)
+        if "dependencies {" in text:
+            text = patch_block(text, "dependencies {", "    " + dependency)
+        else:
+            text += "\\ndependencies {\\n    " + dependency + "\\n}\\n"
 gradle.write_text(text, encoding="utf-8")
 
 for activity in (android / "app" / "src" / "main" / "kotlin").rglob("MainActivity.kt"):
