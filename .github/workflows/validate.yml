@@ -26,6 +26,8 @@ jobs:
         run: flutter pub get
       - name: Format Dart sources
         run: dart format lib test
+      - name: Print formatted notification service for diagnostics
+        run: nl -ba lib/services/notification_service.dart | sed -n '140,195p'
       - name: Analyze
         run: flutter analyze
       - name: Test
