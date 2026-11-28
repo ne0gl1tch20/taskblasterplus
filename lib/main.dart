@@ -133,8 +133,10 @@ class _AppHostState extends State<AppHost> {
             'platform': Platform.isAndroid ? 'android' : 'windows',
             'protocolVersion': 1,
           };
+          break;
         case 'tasks.list':
           result = {'tasks': (await repository.getAll()).map((task) => task.toJson()).toList()};
+          break;
         case 'tasks.create':
           final title = requiredValue('title', String) as String;
           final notes = request.params['notes'] ?? '';
@@ -146,6 +148,7 @@ class _AppHostState extends State<AppHost> {
             dueAt: dueDateFrom(request.params),
           );
           result = {'task': task.toJson()};
+          break;
         case 'tasks.update':
           final id = requiredValue('id', String) as String;
           final title = requiredValue('title', String) as String;
@@ -159,16 +162,19 @@ class _AppHostState extends State<AppHost> {
             dueAt: dueDateFrom(request.params),
           );
           result = {'task': task.toJson()};
+          break;
         case 'tasks.complete':
           final id = requiredValue('id', String) as String;
           final completed = request.params['completed'];
           if (completed is! bool) throw const FormatException('Completed must be true or false.');
           final task = await repository.setCompleted(id, completed);
           result = {'task': task.toJson()};
+          break;
         case 'tasks.delete':
           final id = requiredValue('id', String) as String;
           await repository.delete(id);
           result = {'deletedId': id};
+          break;
         default:
           throw const _BridgeFailure('METHOD_NOT_FOUND', 'Unknown bridge method.');
       }
