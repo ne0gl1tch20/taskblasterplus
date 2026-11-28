@@ -485,7 +485,7 @@ Milestones are ordered by dependency. Do not start broad feature work before the
 
 ### Milestone 2 — Task manager
 
-- [ ] Replace the initial versioned JSON-file store with SQLite and schema migrations.
+- [ ] Verify the SQLite store, one-time legacy JSON migration and schema initialization with passing CI tests.
 - [ ] Verify Dart task model, local repository and input validation (initial JSON-backed implementation).
 - [ ] Implement categories/tags, upcoming/overdue views and task history.
 - [ ] Verify create, edit, complete, reopen and delete through the validated Dart bridge.
@@ -493,7 +493,7 @@ Milestones are ordered by dependency. Do not start broad feature work before the
 - [ ] Add backup/export and restore/import.
 - [ ] Verify restart persistence and platform behavior on Android and Windows.
 
-**Current implementation:** tasks are stored locally in an application-support JSON file by Dart. This is a working persistence step, not the planned final SQLite database. The UI communicates through `tasks.list`, `tasks.create`, `tasks.update`, `tasks.complete` and `tasks.delete`. Repository tests cover creation, reload, validation, update, completion, deletion, corrupted-file rejection and concurrent creates. Repository mutations are serialized and task IDs are made unique during rapid creation. The HTML now includes Upcoming and Overdue filters in addition to All, To do, Today and Completed. These changes are committed, but tests and platform behavior have not yet been verified by a successful CI run.
+**Current implementation:** tasks are stored in SQLite on Android and Windows. A one-time transactional importer brings forward the previous versioned JSON save and keeps that source file intact. The database has a schema version, task table, due/status index and migration marker so deleted legacy tasks are not re-imported on later launches. The UI communicates through `tasks.list`, `tasks.create`, `tasks.update`, `tasks.complete` and `tasks.delete`. Repository tests cover persistence after reopening, validation, update, completion, deletion, concurrent creates, successful legacy migration and corrupted-import safety. The HTML includes All, To do, Today, Upcoming, Overdue and Completed views. These changes are committed, but tests and platform behavior have not yet been verified by a successful CI run.
 
 **Exit criteria:** task workflows are fully functional offline and survive restarts on both platforms.
 
@@ -576,4 +576,4 @@ A feature is complete only when:
 
 ---
 
-**Current status:** Milestone 0 remains in progress because native runner generation, CI results and on-device/desktop bridge round-trip checks are pending. The first task-manager implementation has also been started ahead of the milestone sequence: Dart-backed local JSON persistence, task CRUD, priorities, due dates, search, filters and summary counts are committed, with repository tests. SQLite, broader task views, backup/restore and platform verification remain outstanding. Do not describe later modules as implemented until their code and acceptance checks exist.
+**Current status:** Milestone 0 remains in progress because native runner generation, CI results and on-device/desktop bridge round-trip checks are pending. The first task-manager implementation has also been started ahead of the milestone sequence: Dart-backed local JSON persistence, task CRUD, priorities, due dates, search, filters and summary counts are committed, with repository tests. Categories, task history, backup/restore, successful CI verification and platform checks remain outstanding. Do not describe later modules as implemented until their code and acceptance checks exist.
