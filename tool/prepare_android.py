@@ -38,6 +38,12 @@ receivers = """
 """
 if "ScheduledNotificationReceiver" not in xml:
     xml = xml.replace("</application>", receivers + "\n    </application>", 1)
+if "ActionBroadcastReceiver" not in xml:
+    xml = xml.replace(
+        "</application>",
+        '        <receiver android:exported="false" android:name="com.dexterous.flutterlocalnotifications.ActionBroadcastReceiver" />\n    </application>',
+        1,
+    )
 manifest.write_text(xml, encoding="utf-8")
 
 gradle = android / "app" / "build.gradle.kts"
