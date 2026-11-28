@@ -256,6 +256,7 @@ class _AppHostState extends State<AppHost> {
           await _verifyPin(pin);
           await _secureStorage.delete(key: 'taskblasterplus.pin.salt');
           await _secureStorage.delete(key: 'taskblasterplus.pin.verifier');
+          await _secureStorage.delete(key: 'taskblasterplus.biometric.enabled');
           _unlocked = true;
           result = {'enabled': false};
           break;
