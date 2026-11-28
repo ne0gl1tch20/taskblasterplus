@@ -263,7 +263,60 @@ class _AppHostState extends State<AppHost> {
           final pin = requiredValue('pin', String) as String;
           final confirmation = requiredValue('confirmation', String) as String;
           if (pin != confirmation) throw const FormatException('PIN entries do not match.');
-          if (!RegExp(r'^\\d{4,8}
+          if (!RegExp(r'^\d{4,8}$').hasMatch(pin)) {
+            throw const FormatException('PIN must contain 4 to 8 digits.');
+          }
+          if (await _secureStorage.read(key: 'taskblasterplus.pin.salt') != null && !_unlocked) {
+            throw const _BridgeFailure('LOCKED', 'Unlock before changing the app PIN.');
+          }
+          final salt = List<int>.generate(16, (_) => Random.secure().nextInt(256));
+          final verifier = _derivePinVerifier(pin, salt);
+          await _secureStorage.write(key: 'taskblasterplus.pin.salt', value: base64Encode(salt));
+          await _secureStorage.write(key: 'taskblasterplus.pin.verifier', value: base64Encode(verifier));
+          _unlocked = true;
+          result = {'enabled': true};
+          break;
+        case 'app.lock.unlock':
+          final pin = requiredValue('pin', String) as String;
+          final saltText = await _secureStorage.read(key: 'taskblasterplus.pin.salt');
+          final verifierText = await _secureStorage.read(key: 'taskblasterplus.pin.verifier');
+          if (saltText == null || verifierText == null) {
+            _unlocked = true;
+            result = {'unlocked': true};
+            break;
+          }
+          final expected = base64Decode(verifierText);
+          final actual = _derivePinVerifier(pin, base64Decode(saltText));
+          var matches = expected.length == actual.length;
+          for (var i = 0; i < min(expected.length, actual.length); i++) {
+            matches = matches && expected[i] == actual[i];
+          }
+          if (!matches) throw const _BridgeFailure('INVALID_PIN', 'Incorrect PIN. Try again.');
+          _unlocked = true;
+          result = {'unlocked': true};
+          break;
+        case 'app.lock.disable':
+          final pin = requiredValue('pin', String) as String;
+          final saltText = await _secureStorage.read(key: 'taskblasterplus.pin.salt');
+          final verifierText = await _secureStorage.read(key: 'taskblasterplus.pin.verifier');
+          if (saltText != null && verifierText != null) {
+            final expected = base64Decode(verifierText);
+            final actual = _derivePinVerifier(pin, base64Decode(saltText));
+            var matches = expected.length == actual.length;
+            for (var i = 0; i < min(expected.length, actual.length); i++) {
+              matches = matches && expected[i] == actual[i];
+            }
+            if (!matches) throw const _BridgeFailure('INVALID_PIN', 'Incorrect PIN. App lock remains enabled.');
+          }
+          await _secureStorage.delete(key: 'taskblasterplus.pin.salt');
+          await _secureStorage.delete(key: 'taskblasterplus.pin.verifier');
+          _unlocked = true;
+          result = {'enabled': false};
+          break;
+        case 'app.lock.relock':
+          _unlocked = false;
+          result = {'locked': true};
+          break;
         case 'app.ping':
           result = {
             'message': 'Dart bridge connected',
