@@ -15,7 +15,13 @@ void main() {
   runApp(const TaskBlasterPlusApp());
 }
 
-class _BridgeFailure implements Exception {\n  const _BridgeFailure(this.code, this.message);\n  final String code;\n  final String message;\n}\n\nclass TaskBlasterPlusApp extends StatelessWidget {
+class _BridgeFailure implements Exception {
+  const _BridgeFailure(this.code, this.message);
+  final String code;
+  final String message;
+}
+
+class TaskBlasterPlusApp extends StatelessWidget {
   const TaskBlasterPlusApp({super.key});
 
   @override
