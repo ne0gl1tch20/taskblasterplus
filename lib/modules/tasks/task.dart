@@ -11,6 +11,7 @@ class Task {
     required this.isCompleted,
     this.dueAt,
     this.tags = const [],
+    this.category = 'General',
   });
 
   final String id;
@@ -22,6 +23,7 @@ class Task {
   final DateTime? dueAt;
   final bool isCompleted;
   final List<String> tags;
+  final String category;
 
   Task copyWith({
     String? title,
@@ -32,6 +34,7 @@ class Task {
     bool clearDueAt = false,
     bool? isCompleted,
     List<String>? tags,
+    String? category,
   }) {
     return Task(
       id: id,
@@ -43,6 +46,7 @@ class Task {
       dueAt: clearDueAt ? null : (dueAt ?? this.dueAt),
       isCompleted: isCompleted ?? this.isCompleted,
       tags: tags ?? this.tags,
+      category: category ?? this.category,
     );
   }
 
@@ -56,6 +60,7 @@ class Task {
         'dueAt': dueAt?.toUtc().toIso8601String(),
         'isCompleted': isCompleted,
         'tags': tags,
+        'category': category,
       };
 
   factory Task.fromJson(Map<String, dynamic> json) {
@@ -68,6 +73,7 @@ class Task {
     final dueAt = json['dueAt'];
     final isCompleted = json['isCompleted'];
     final tags = json['tags'] ?? const <dynamic>[];
+    final category = json['category'] ?? 'General';
 
     if (id is! String || id.isEmpty || id.length > 100) {
       throw const FormatException('Task ID is missing or invalid.');
@@ -84,7 +90,7 @@ class Task {
     if (createdAt is! String || updatedAt is! String) {
       throw const FormatException('Task timestamps are missing.');
     }
-    if (isCompleted is! bool || (dueAt != null && dueAt is! String) || tags is! List || tags.length > 10 || tags.any((tag) => tag is! String || tag.trim().isEmpty || tag.length > 24)) {
+    if (isCompleted is! bool || (dueAt != null && dueAt is! String) || tags is! List || tags.length > 10 || tags.any((tag) => tag is! String || tag.trim().isEmpty || tag.length > 24) || category is! String || category.trim().isEmpty || category.trim().length > 40) {
       throw const FormatException('Task completion or due date is invalid.');
     }
 
@@ -105,6 +111,7 @@ class Task {
       dueAt: due,
       isCompleted: isCompleted,
       tags: tags.cast<String>().map((tag) => tag.trim()).toList(growable: false),
+      category: category.trim(),
     );
   }
 }
