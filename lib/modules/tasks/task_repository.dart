@@ -581,7 +581,7 @@ class TaskRepository {
       'tasks': {'current': currentTasks.length, 'incoming': importedTasks.length, 'added': addedTasks, 'changed': changedTasks, 'removed': removedTasks, 'unchanged': importedTasks.length - addedTasks - changedTasks},
       'documents': {'current': currentDocuments.length, 'incoming': importedDocuments.length, 'added': addedDocs, 'changed': changedDocs, 'removed': removedDocs, 'unchanged': importedDocuments.length - addedDocs - changedDocs},
       'history': {'current': (await _database.query('task_history')).length, 'incoming': importedHistory.length},
-      'categories': {'current': currentCategories.length, 'incoming': importedCategories.length, 'added': importedCategories.difference(currentCategories.toSet()).length, 'removed': currentCategories.where((name) => !importedCategories.contains(name)).length},
+      'categories': {'current': currentCategories.length, 'incoming': importedCategories.length, 'added': importedCategories.keys.where((key) => !currentCategories.any((name) => name.toLowerCase() == key)).length, 'removed': currentCategories.where((name) => !importedCategories.containsKey(name.toLowerCase())).length},
     };
   }
 
