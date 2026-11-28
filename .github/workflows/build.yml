@@ -50,6 +50,16 @@ jobs:
       - name: Package Windows output
         shell: pwsh
         run: Compress-Archive -Path build/windows/x64/runner/Debug/* -DestinationPath taskblasterplus-windows-debug.zip
+      - name: Build signed Windows MSIX
+        run: |
+          flutter build windows --release
+          dart run msix:create --build-windows false --install-certificate false --with-test-certificate-installer
+      - name: Upload Windows MSIX package and test certificate installer
+        uses: actions/upload-artifact@v4
+        with:
+          name: taskblasterplus-windows-msix
+          path: build/windows
+          retention-days: 7
       - uses: actions/upload-artifact@v4
         with:
           name: taskblasterplus-windows-debug
