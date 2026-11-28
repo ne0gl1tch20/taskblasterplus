@@ -1,5 +1,8 @@
+import 'dart:ffi' as ffi;
+import 'dart:io';
 import 'dart:math';
 
+import 'package:ffi/ffi.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_timezone/flutter_timezone.dart';
@@ -34,14 +37,14 @@ class AppNotificationService {
   }
 
   Future<Map<String, Object?>> requestPermissions() async {
-    if (defaultTargetPlatform == TargetPlatform.windows && !MsixUtils.hasPackageIdentity()) {
+    if (defaultTargetPlatform == TargetPlatform.windows && !_hasWindowsPackageIdentity()) {
       throw StateError('Install the signed Windows MSIX package to enable scheduled notifications. The ZIP debug build has no package identity.');
     }
     await initialize();
     var notificationsAllowed = true;
     var exactAllowed = false;
     final android = _plugin.resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>();
-    if (defaultTargetPlatform == TargetPlatform.windows && !MsixUtils.hasPackageIdentity()) {
+    if (defaultTargetPlatform == TargetPlatform.windows && !_hasWindowsPackageIdentity()) {
       throw StateError('Install the signed Windows MSIX package to enable scheduled notifications. The ZIP debug build has no package identity.');
     }
     if (android != null) {
@@ -59,7 +62,7 @@ class AppNotificationService {
   }
 
   Future<Map<String, Object?>> status() async {
-    if (defaultTargetPlatform == TargetPlatform.windows && !MsixUtils.hasPackageIdentity()) {
+    if (defaultTargetPlatform == TargetPlatform.windows && !_hasWindowsPackageIdentity()) {
       return {
         'notificationsAllowed': false,
         'windowsPackaged': false,
@@ -70,7 +73,7 @@ class AppNotificationService {
     await initialize();
     final android = _plugin.resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>();
     if (android == null) {
-      final packaged = defaultTargetPlatform == TargetPlatform.windows && MsixUtils.hasPackageIdentity();
+      final packaged = defaultTargetPlatform == TargetPlatform.windows && _hasWindowsPackageIdentity();
       return {
         'notificationsAllowed': packaged,
         'windowsPackaged': packaged,
@@ -86,14 +89,14 @@ class AppNotificationService {
   }
 
   Future<void> scheduleAlarms(List<Map<String, dynamic>> alarms, {bool requestPermission = false}) async {
-    if (defaultTargetPlatform == TargetPlatform.windows && !MsixUtils.hasPackageIdentity()) {
+    if (defaultTargetPlatform == TargetPlatform.windows && !_hasWindowsPackageIdentity()) {
       throw StateError('Install the signed Windows MSIX package to enable scheduled notifications. The ZIP debug build has no package identity.');
     }
     await initialize();
     var notificationsAllowed = true;
     var exactAllowed = false;
     final android = _plugin.resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>();
-    if (defaultTargetPlatform == TargetPlatform.windows && !MsixUtils.hasPackageIdentity()) {
+    if (defaultTargetPlatform == TargetPlatform.windows && !_hasWindowsPackageIdentity()) {
       throw StateError('Install the signed Windows MSIX package to enable scheduled notifications. The ZIP debug build has no package identity.');
     }
     if (android != null) {
@@ -115,7 +118,7 @@ class AppNotificationService {
   }
 
   Future<void> cancelAlarm(String alarmId) async {
-    if (defaultTargetPlatform == TargetPlatform.windows && !MsixUtils.hasPackageIdentity()) return;
+    if (defaultTargetPlatform == TargetPlatform.windows && !_hasWindowsPackageIdentity()) return;
     await initialize();
     for (var offset = 0; offset < 15; offset++) {
       final date = DateTime.now().add(Duration(days: offset));
@@ -131,7 +134,7 @@ class AppNotificationService {
     required String body,
   }) async {
     await initialize();
-    if (defaultTargetPlatform == TargetPlatform.windows && !MsixUtils.hasPackageIdentity()) {
+    if (defaultTargetPlatform == TargetPlatform.windows && !_hasWindowsPackageIdentity()) {
       throw StateError('Install the signed Windows MSIX package to enable scheduled timer notifications.');
     }
     await _plugin.cancel(idFor('timer:$id'));
@@ -159,7 +162,7 @@ class AppNotificationService {
   }
 
   Future<void> cancelTimer(String id) async {
-    if (defaultTargetPlatform == TargetPlatform.windows && !MsixUtils.hasPackageIdentity()) return;
+    if (defaultTargetPlatform == TargetPlatform.windows && !_hasWindowsPackageIdentity()) return;
     await initialize();
     await _plugin.cancel(id: idFor('timer:$id'));
   }
@@ -226,6 +229,38 @@ class AppNotificationService {
     }
   }
 
+
+  static bool _hasWindowsPackageIdentity() {
+    if (!Platform.isWindows) return false;
+    try {
+      final kernel32 = ffi.DynamicLibrary.open('kernel32.dll');
+      final getPackageFullName = kernel32.lookupFunction<
+          _GetCurrentPackageFullNameNative,
+          _GetCurrentPackageFullNameDart>('GetCurrentPackageFullName');
+      final length = calloc<ffi.Uint32>();
+      try {
+        length.value = 0;
+        final firstResult = getPackageFullName(
+          length,
+          ffi.Pointer<ffi.Uint16>.fromAddress(0),
+        );
+        if (firstResult == 15700 || firstResult != 122 || length.value == 0) {
+          return false;
+        }
+        final buffer = calloc<ffi.Uint16>(length.value);
+        try {
+          return getPackageFullName(length, buffer) == 0;
+        } finally {
+          calloc.free(buffer);
+        }
+      } finally {
+        calloc.free(length);
+      }
+    } catch (_) {
+      return false;
+    }
+  }
+
   static List<DateTime> calculateOccurrences({
     required DateTime now,
     required String time,
@@ -270,3 +305,12 @@ class AppNotificationService {
   static String _dateKey(DateTime date) => '${date.year.toString().padLeft(4, '0')}${date.month.toString().padLeft(2, '0')}${date.day.toString().padLeft(2, '0')}';
   static String _timeLabel(DateTime date) => '${date.hour.toString().padLeft(2, '0')}:${date.minute.toString().padLeft(2, '0')}';
 }
+
+typedef _GetCurrentPackageFullNameNative = ffi.Int32 Function(
+  ffi.Pointer<ffi.Uint32>,
+  ffi.Pointer<ffi.Uint16>,
+);
+typedef _GetCurrentPackageFullNameDart = int Function(
+  ffi.Pointer<ffi.Uint32>,
+  ffi.Pointer<ffi.Uint16>,
+);
