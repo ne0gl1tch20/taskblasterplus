@@ -283,10 +283,8 @@ class _AppHostState extends State<AppHost> {
           }
           final authenticated = await auth.authenticate(
             localizedReason: 'Confirm your identity to enable TaskBlasterPlus quick unlock.',
-            options: AuthenticationOptions(
-              biometricOnly: Platform.isAndroid,
-              persistAcrossBackgrounding: true,
-            ),
+            biometricOnly: Platform.isAndroid,
+            persistAcrossBackgrounding: true,
           );
           if (!authenticated) throw const _BridgeFailure('BIOMETRIC_CANCELLED', 'Authentication was cancelled.');
           await _secureStorage.write(key: 'taskblasterplus.biometric.enabled', value: 'true');
@@ -299,10 +297,8 @@ class _AppHostState extends State<AppHost> {
           final auth = LocalAuthentication();
           final authenticated = await auth.authenticate(
             localizedReason: 'Unlock TaskBlasterPlus.',
-            options: AuthenticationOptions(
-              biometricOnly: Platform.isAndroid,
-              persistAcrossBackgrounding: true,
-            ),
+            biometricOnly: Platform.isAndroid,
+            persistAcrossBackgrounding: true,
           );
           if (!authenticated) throw const _BridgeFailure('BIOMETRIC_CANCELLED', 'Authentication was cancelled.');
           _unlocked = true;
