@@ -2,25 +2,80 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:path/path.dart' as paths;
 import 'package:path_provider/path_provider.dart';
+import 'package:sqflite/sqflite.dart' as sqflite;
+import 'package:sqflite_common/sqlite_api.dart';
+import 'package:sqflite_common_ffi/sqflite_ffi.dart' as ffi;
 
 import 'task.dart';
 
 class TaskRepository {
-  TaskRepository(this._file);
+  TaskRepository._(this._database);
 
-  final File _file;
+  final Database _database;
   Future<void> _writeQueue = Future<void>.value();
-  int _lastGeneratedIdMicros = 0;
 
   static Future<TaskRepository> openDefault() async {
-    final directory = await getApplicationSupportDirectory();
-    await directory.create(recursive: true);
-    return TaskRepository(File('${directory.path}/tasks-v1.json'));
+    final supportDirectory = await getApplicationSupportDirectory();
+    final legacyFile = File(paths.join(supportDirectory.path, 'tasks-v1.json'));
+
+    late final DatabaseFactory factory;
+    late final String databasePath;
+    if (Platform.isWindows) {
+      ffi.sqfliteFfiInit();
+      factory = ffi.databaseFactoryFfi;
+      databasePath = paths.join(supportDirectory.path, 'taskblasterplus.db');
+    } else if (Platform.isAndroid) {
+      factory = sqflite.databaseFactory;
+      databasePath = paths.join(await sqflite.getDatabasesPath(), 'taskblasterplus.db');
+    } else {
+      throw UnsupportedError('TaskBlasterPlus currently supports Android and Windows.');
+    }
+
+    return openAt(
+      factory: factory,
+      path: databasePath,
+      legacyFile: legacyFile,
+    );
   }
 
-  /// Serializes read-modify-write operations so concurrent bridge requests
-  /// cannot silently overwrite one another.
+  /// Opens a database using an injected factory. This also keeps repository
+  /// tests independent from a physical Android or Windows device.
+  static Future<TaskRepository> openAt({
+    required DatabaseFactory factory,
+    required String path,
+    File? legacyFile,
+  }) async {
+    final database = await factory.openDatabase(
+      path,
+      options: OpenDatabaseOptions(
+        version: 1,
+        onCreate: (db, version) async {
+          await db.execute('''
+            CREATE TABLE tasks (
+              id TEXT PRIMARY KEY NOT NULL,
+              title TEXT NOT NULL,
+              notes TEXT NOT NULL DEFAULT '',
+              priority TEXT NOT NULL CHECK(priority IN ('low', 'normal', 'high')),
+              created_at TEXT NOT NULL,
+              updated_at TEXT NOT NULL,
+              due_at TEXT,
+              is_completed INTEGER NOT NULL DEFAULT 0 CHECK(is_completed IN (0, 1))
+            )
+          ''');
+          await db.execute(
+            'CREATE INDEX tasks_due_status_idx ON tasks(is_completed, due_at)',
+          );
+        },
+      ),
+    );
+
+    final repository = TaskRepository._(database);
+    if (legacyFile != null) await repository._importLegacyJson(legacyFile);
+    return repository;
+  }
+
   Future<T> _serialize<T>(Future<T> Function() operation) async {
     final previous = _writeQueue;
     final release = Completer<void>();
@@ -35,41 +90,48 @@ class TaskRepository {
 
   Future<List<Task>> getAll() async {
     await _writeQueue;
-    return _readAll();
+    final rows = await _database.query(
+      'tasks',
+      orderBy: 'is_completed ASC, CASE WHEN due_at IS NULL THEN 1 ELSE 0 END, due_at ASC, created_at DESC',
+    );
+    return rows.map(_taskFromRow).toList(growable: false);
   }
 
-  Future<List<Task>> _readAll() async {
-    if (!await _file.exists()) return <Task>[];
-    final source = await _file.readAsString();
-    if (source.trim().isEmpty) return <Task>[];
+  Future<void> _importLegacyJson(File legacyFile) async {
+    if (!await legacyFile.exists()) return;
+    final source = await legacyFile.readAsString();
+    if (source.trim().isEmpty) return;
 
     final decoded = jsonDecode(source);
     if (decoded is! Map<String, dynamic> ||
         decoded['schemaVersion'] != 1 ||
         decoded['tasks'] is! List) {
-      throw const FormatException('Saved task data has an unsupported format.');
+      throw const FormatException('Legacy task data has an unsupported format.');
     }
 
-    final tasks = <Task>[];
+    final legacyTasks = <Task>[];
     final ids = <String>{};
     for (final item in decoded['tasks'] as List) {
       if (item is! Map<String, dynamic>) {
-        throw const FormatException('Saved task data contains an invalid task.');
+        throw const FormatException('Legacy task data contains an invalid task.');
       }
       final task = Task.fromJson(item);
       if (!ids.add(task.id)) {
-        throw const FormatException('Saved task data contains duplicate IDs.');
+        throw const FormatException('Legacy task data contains duplicate IDs.');
       }
-      tasks.add(task);
+      legacyTasks.add(task);
     }
-    tasks.sort((a, b) {
-      if (a.isCompleted != b.isCompleted) return a.isCompleted ? 1 : -1;
-      if (a.dueAt == null && b.dueAt != null) return 1;
-      if (a.dueAt != null && b.dueAt == null) return -1;
-      final dueOrder = a.dueAt?.compareTo(b.dueAt!) ?? 0;
-      return dueOrder != 0 ? dueOrder : b.createdAt.compareTo(a.createdAt);
+
+    await _database.transaction((transaction) async {
+      final count = Sqflite.firstIntValue(
+            await transaction.rawQuery('SELECT COUNT(*) FROM tasks'),
+          ) ??
+          0;
+      if (count != 0) return;
+      for (final task in legacyTasks) {
+        await transaction.insert('tasks', _rowFromTask(task));
+      }
     });
-    return tasks;
   }
 
   Future<Task> create({
@@ -88,21 +150,14 @@ class TaskRepository {
       }
 
       final now = DateTime.now().toUtc();
-      final tasks = await _readAll();
-      var highestStoredId = 0;
-      for (final existing in tasks) {
-        if (existing.id.startsWith('task-')) {
-          final suffix = int.tryParse(existing.id.substring(5));
-          if (suffix != null && suffix > highestStoredId) highestStoredId = suffix;
-        }
+      final existingIds = (await _database.query('tasks', columns: ['id']))
+          .map((row) => row['id'] as String)
+          .toSet();
+      var idMicros = now.microsecondsSinceEpoch;
+      while (existingIds.contains('task-$idMicros')) {
+        idMicros++;
       }
-      final currentMicros = now.microsecondsSinceEpoch;
-      final idMicros = [
-        currentMicros,
-        _lastGeneratedIdMicros + 1,
-        highestStoredId + 1,
-      ].reduce((left, right) => left > right ? left : right);
-      _lastGeneratedIdMicros = idMicros;
+
       final task = Task(
         id: 'task-$idMicros',
         title: cleanTitle,
@@ -113,8 +168,7 @@ class TaskRepository {
         dueAt: dueAt?.toUtc(),
         isCompleted: false,
       );
-      tasks.add(task);
-      await _save(tasks);
+      await _database.insert('tasks', _rowFromTask(task));
       return task;
     });
   }
@@ -135,10 +189,9 @@ class TaskRepository {
         throw ArgumentError('Notes cannot exceed 5000 characters.');
       }
 
-      final tasks = await _readAll();
-      final index = tasks.indexWhere((task) => task.id == id);
-      if (index < 0) throw StateError('Task not found.');
-      final updated = tasks[index].copyWith(
+      final rows = await _database.query('tasks', where: 'id = ?', whereArgs: [id], limit: 1);
+      if (rows.isEmpty) throw StateError('Task not found.');
+      final updated = _taskFromRow(rows.single).copyWith(
         title: cleanTitle,
         notes: notes.trim(),
         priority: priority,
@@ -146,43 +199,62 @@ class TaskRepository {
         clearDueAt: dueAt == null,
         updatedAt: DateTime.now().toUtc(),
       );
-      tasks[index] = updated;
-      await _save(tasks);
+      await _database.update(
+        'tasks',
+        _rowFromTask(updated),
+        where: 'id = ?',
+        whereArgs: [id],
+      );
       return updated;
     });
   }
 
   Future<Task> setCompleted(String id, bool completed) {
     return _serialize(() async {
-      final tasks = await _readAll();
-      final index = tasks.indexWhere((task) => task.id == id);
-      if (index < 0) throw StateError('Task not found.');
-      final updated = tasks[index].copyWith(
+      final rows = await _database.query('tasks', where: 'id = ?', whereArgs: [id], limit: 1);
+      if (rows.isEmpty) throw StateError('Task not found.');
+      final updated = _taskFromRow(rows.single).copyWith(
         isCompleted: completed,
         updatedAt: DateTime.now().toUtc(),
       );
-      tasks[index] = updated;
-      await _save(tasks);
+      await _database.update(
+        'tasks',
+        _rowFromTask(updated),
+        where: 'id = ?',
+        whereArgs: [id],
+      );
       return updated;
     });
   }
 
   Future<void> delete(String id) {
     return _serialize(() async {
-      final tasks = await _readAll();
-      final count = tasks.length;
-      tasks.removeWhere((task) => task.id == id);
-      if (tasks.length == count) throw StateError('Task not found.');
-      await _save(tasks);
+      final count = await _database.delete('tasks', where: 'id = ?', whereArgs: [id]);
+      if (count == 0) throw StateError('Task not found.');
     });
   }
 
-  Future<void> _save(List<Task> tasks) async {
-    await _file.parent.create(recursive: true);
-    final content = const JsonEncoder.withIndent('  ').convert({
-      'schemaVersion': 1,
-      'tasks': tasks.map((task) => task.toJson()).toList(),
-    });
-    await _file.writeAsString(content, flush: true);
-  }
+  Future<void> close() => _database.close();
+
+  static Map<String, Object?> _rowFromTask(Task task) => {
+        'id': task.id,
+        'title': task.title,
+        'notes': task.notes,
+        'priority': task.priority.name,
+        'created_at': task.createdAt.toUtc().toIso8601String(),
+        'updated_at': task.updatedAt.toUtc().toIso8601String(),
+        'due_at': task.dueAt?.toUtc().toIso8601String(),
+        'is_completed': task.isCompleted ? 1 : 0,
+      };
+
+  static Task _taskFromRow(Map<String, Object?> row) => Task.fromJson({
+        'id': row['id'],
+        'title': row['title'],
+        'notes': row['notes'],
+        'priority': row['priority'],
+        'createdAt': row['created_at'],
+        'updatedAt': row['updated_at'],
+        'dueAt': row['due_at'],
+        'isCompleted': row['is_completed'] == 1,
+      });
 }
