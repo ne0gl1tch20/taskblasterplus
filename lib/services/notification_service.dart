@@ -129,9 +129,9 @@ class AppNotificationService {
     await initialize();
     for (var offset = 0; offset < 15; offset++) {
       final date = DateTime.now().add(Duration(days: offset));
-      await _plugin.cancel(idFor('$alarmId:${_dateKey(date)}'));
+      await _plugin.cancel(id: idFor('$alarmId:${_dateKey(date)}'));
     }
-    await _plugin.cancel(idFor('$alarmId:once'));
+    await _plugin.cancel(id: idFor('$alarmId:once'));
   }
 
   Future<void> scheduleTimer({
@@ -144,7 +144,7 @@ class AppNotificationService {
     if (defaultTargetPlatform == TargetPlatform.windows && !_hasWindowsPackageIdentity()) {
       throw StateError('Install the signed Windows MSIX package to enable scheduled timer notifications.');
     }
-    await _plugin.cancel(idFor('timer:$id'));
+    await _plugin.cancel(id: idFor('timer:$id'));
     if (!at.isAfter(DateTime.now())) return;
     await _plugin.zonedSchedule(
       id: idFor('timer:$id'),
