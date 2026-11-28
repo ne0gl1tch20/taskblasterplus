@@ -169,6 +169,65 @@ void main() {
     expect(await repository.getAll(), isEmpty);
   });
 
+
+  test('manages categories and moves tasks to General on deletion', () async {
+    await repository.createCategory('School');
+    final task = await repository.create(title: 'AP reviewer', category: 'School');
+    expect(await repository.listCategories(), contains('School'));
+    await repository.renameCategory('School', 'Academics');
+    expect((await repository.getAll()).single.category, 'Academics');
+    await repository.deleteCategory('Academics');
+    expect((await repository.getAll()).single.category, 'General');
+    expect(await repository.listCategories(), isNot(contains('Academics')));
+    expect(task.category, 'School');
+  });
+
+  test('records an immutable task history trail', () async {
+    final task = await repository.create(title: 'History task');
+    await repository.update(
+      id: task.id,
+      title: 'Edited history task',
+      notes: 'Changed',
+      priority: TaskPriority.high,
+      category: 'School',
+    );
+    await repository.setCompleted(task.id, true);
+    await repository.delete(task.id);
+    final history = await repository.getTaskHistory(taskId: task.id);
+    expect(history.map((entry) => entry['action']).toList(),
+        ['deleted', 'completed', 'updated', 'created']);
+    expect((history.first['snapshot'] as Map)['title'], 'Edited history task');
+    expect((await repository.getAll()), isEmpty);
+  });
+
+  test('previews backup changes without mutating live workspace', () async {
+    final existing = await repository.create(title: 'Existing');
+    await repository.putDocument('settings.theme', 'dark');
+    final backup = await repository.exportWorkspace();
+    final taskRows = backup['tasks'] as List;
+    taskRows[0] = {...taskRows[0] as Map<String, dynamic>, 'title': 'From backup'};
+    await repository.create(title: 'Only current');
+    final preview = await repository.previewWorkspaceImport(backup);
+    final taskDiff = preview['tasks'] as Map<String, Object?>;
+    expect(taskDiff['changed'], 1);
+    expect(taskDiff['removed'], 1);
+    expect((await repository.getAll()).map((task) => task.title), containsAll(['Existing', 'Only current']));
+    expect((await repository.getAll()).firstWhere((task) => task.id == existing.id).title, 'Existing');
+  });
+
+  test('workspace restore and rollback preserve managed categories', () async {
+    await repository.createCategory('School');
+    await repository.create(title: 'Study', category: 'School');
+    final backup = await repository.exportWorkspace();
+    await repository.deleteCategory('School');
+    await repository.importWorkspace(backup);
+    expect(await repository.listCategories(), contains('School'));
+    expect((await repository.getAll()).single.category, 'School');
+    await repository.rollbackWorkspace();
+    expect(await repository.listCategories(), isNot(contains('School')));
+    expect((await repository.getAll()), isEmpty);
+  });
+
   test('rejects corrupted legacy JSON without deleting the source file', () async {
     final legacyFile = File('${directory.path}/tasks-v1.json');
     await legacyFile.writeAsString('not json');
