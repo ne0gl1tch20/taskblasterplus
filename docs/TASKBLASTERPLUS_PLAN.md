@@ -493,7 +493,7 @@ Milestones are ordered by dependency. Do not start broad feature work before the
 - [ ] Add backup/export and restore/import.
 - [ ] Verify restart persistence and platform behavior on Android and Windows.
 
-**Current implementation:** tasks are stored locally in an application-support JSON file by Dart. This is a working persistence step, not the planned final SQLite database. The UI communicates through `tasks.list`, `tasks.create`, `tasks.update`, `tasks.complete` and `tasks.delete`. Repository tests have been added for creation, reload, validation, update, completion, deletion and corrupted-file rejection. They have not yet been executed by a successful CI run, so these checklist items remain open.
+**Current implementation:** tasks are stored locally in an application-support JSON file by Dart. This is a working persistence step, not the planned final SQLite database. The UI communicates through `tasks.list`, `tasks.create`, `tasks.update`, `tasks.complete` and `tasks.delete`. Repository tests cover creation, reload, validation, update, completion, deletion, corrupted-file rejection and concurrent creates. Repository mutations are serialized and task IDs are made unique during rapid creation. The HTML now includes Upcoming and Overdue filters in addition to All, To do, Today and Completed. These changes are committed, but tests and platform behavior have not yet been verified by a successful CI run.
 
 **Exit criteria:** task workflows are fully functional offline and survive restarts on both platforms.
 
