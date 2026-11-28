@@ -18,16 +18,23 @@ class AppNotificationService {
 
   Future<void> initialize() async {
     if (_initialized) return;
+    final windowsFamilyName = Platform.isWindows ? _windowsPackageFamilyName() : null;
+    if (Platform.isWindows && windowsFamilyName == null) {
+      _initialized = true;
+      return;
+    }
     tzdata.initializeTimeZones();
     final zone = await FlutterTimezone.getLocalTimezone();
     tz.setLocalLocation(tz.getLocation(zone.identifier));
-    const settings = InitializationSettings(
-      android: AndroidInitializationSettings('@mipmap/ic_launcher'),
-      windows: WindowsInitializationSettings(
-        appName: 'TaskBlasterPlus',
-        appUserModelId: 'TaskBlasterPlus.TaskBlasterPlus',
-        guid: '8d5f3b2a-6f18-4e91-9b37-2c85bdbd9f41',
-      ),
+    final settings = InitializationSettings(
+      android: const AndroidInitializationSettings('@mipmap/ic_launcher'),
+      windows: windowsFamilyName == null
+          ? null
+          : WindowsInitializationSettings(
+              appName: 'TaskBlasterPlus',
+              appUserModelId: '$windowsFamilyName!App',
+              guid: '8d5f3b2a-6f18-4e91-9b37-2c85bdbd9f41',
+            ),
     );
     await _plugin.initialize(
       settings: settings,
@@ -230,26 +237,33 @@ class AppNotificationService {
   }
 
 
-  static bool _hasWindowsPackageIdentity() {
-    if (!Platform.isWindows) return false;
+  static bool _hasWindowsPackageIdentity() => _windowsPackageFamilyName() != null;
+
+  static String? _windowsPackageFamilyName() {
+    if (!Platform.isWindows) return null;
     try {
       final kernel32 = ffi.DynamicLibrary.open('kernel32.dll');
-      final getPackageFullName = kernel32.lookupFunction<
-          _GetCurrentPackageFullNameNative,
-          _GetCurrentPackageFullNameDart>('GetCurrentPackageFullName');
+      final getPackageFamilyName = kernel32.lookupFunction<
+          _GetCurrentPackageFamilyNameNative,
+          _GetCurrentPackageFamilyNameDart>('GetCurrentPackageFamilyName');
       final length = calloc<ffi.Uint32>();
       try {
         length.value = 0;
-        final firstResult = getPackageFullName(
+        final firstResult = getPackageFamilyName(
           length,
           ffi.Pointer<ffi.Uint16>.fromAddress(0),
         );
         if (firstResult == 15700 || firstResult != 122 || length.value == 0) {
-          return false;
+          return null;
         }
         final buffer = calloc<ffi.Uint16>(length.value);
         try {
-          return getPackageFullName(length, buffer) == 0;
+          if (getPackageFamilyName(length, buffer) != 0) return null;
+          final units = <int>[];
+          for (var index = 0; index < length.value && buffer[index] != 0; index++) {
+            units.add(buffer[index]);
+          }
+          return String.fromCharCodes(units);
         } finally {
           calloc.free(buffer);
         }
@@ -257,7 +271,7 @@ class AppNotificationService {
         calloc.free(length);
       }
     } catch (_) {
-      return false;
+      return null;
     }
   }
 
@@ -306,11 +320,11 @@ class AppNotificationService {
   static String _timeLabel(DateTime date) => '${date.hour.toString().padLeft(2, '0')}:${date.minute.toString().padLeft(2, '0')}';
 }
 
-typedef _GetCurrentPackageFullNameNative = ffi.Int32 Function(
+typedef _GetCurrentPackageFamilyNameNative = ffi.Int32 Function(
   ffi.Pointer<ffi.Uint32>,
   ffi.Pointer<ffi.Uint16>,
 );
-typedef _GetCurrentPackageFullNameDart = int Function(
+typedef _GetCurrentPackageFamilyNameDart = int Function(
   ffi.Pointer<ffi.Uint32>,
   ffi.Pointer<ffi.Uint16>,
 );
