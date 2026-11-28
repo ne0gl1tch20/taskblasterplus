@@ -144,42 +144,42 @@ class _AppHostState extends State<AppHost> {
           result = {'tasks': (await repository.getAll()).map((task) => task.toJson()).toList()};
           break;
         case 'tasks.create':
-          final title = requiredValue('title', String) as String;
-          final notes = request.params['notes'] ?? '';
-          if (notes is! String) throw const FormatException('Notes must be text.');
-          final task = await repository.create(
-            title: title,
-            notes: notes,
+          final createTitle = requiredValue('title', String) as String;
+          final createNotes = request.params['notes'] ?? '';
+          if (createNotes is! String) throw const FormatException('Notes must be text.');
+          final createdTask = await repository.create(
+            title: createTitle,
+            notes: createNotes,
             priority: priorityFrom(request.params['priority']),
             dueAt: dueDateFrom(request.params),
           );
-          result = {'task': task.toJson()};
+          result = {'task': createdTask.toJson()};
           break;
         case 'tasks.update':
-          final id = requiredValue('id', String) as String;
-          final title = requiredValue('title', String) as String;
-          final notes = request.params['notes'] ?? '';
-          if (notes is! String) throw const FormatException('Notes must be text.');
-          final task = await repository.update(
-            id: id,
-            title: title,
-            notes: notes,
+          final updateTaskId = requiredValue('id', String) as String;
+          final updateTitle = requiredValue('title', String) as String;
+          final updateNotes = request.params['notes'] ?? '';
+          if (updateNotes is! String) throw const FormatException('Notes must be text.');
+          final updatedTask = await repository.update(
+            id: updateTaskId,
+            title: updateTitle,
+            notes: updateNotes,
             priority: priorityFrom(request.params['priority']),
             dueAt: dueDateFrom(request.params),
           );
-          result = {'task': task.toJson()};
+          result = {'task': updatedTask.toJson()};
           break;
         case 'tasks.complete':
-          final id = requiredValue('id', String) as String;
+          final completeTaskId = requiredValue('id', String) as String;
           final completed = request.params['completed'];
           if (completed is! bool) throw const FormatException('Completed must be true or false.');
-          final task = await repository.setCompleted(id, completed);
-          result = {'task': task.toJson()};
+          final completedTask = await repository.setCompleted(completeTaskId, completed);
+          result = {'task': completedTask.toJson()};
           break;
         case 'tasks.delete':
-          final id = requiredValue('id', String) as String;
-          await repository.delete(id);
-          result = {'deletedId': id};
+          final deleteTaskId = requiredValue('id', String) as String;
+          await repository.delete(deleteTaskId);
+          result = {'deletedId': deleteTaskId};
           break;
         default:
           throw const _BridgeFailure('METHOD_NOT_FOUND', 'Unknown bridge method.');
