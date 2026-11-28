@@ -28,7 +28,11 @@ class AppNotificationService {
     );
     await _plugin.initialize(
       settings: settings,
-      onDidReceiveNotificationResponse: (_) {},
+      onDidReceiveNotificationResponse: (response) async {
+        if (response.actionId == 'snooze') {
+          await _scheduleSnooze(response.payload);
+        }
+      },
     );
     _initialized = true;
   }
@@ -120,8 +124,15 @@ class AppNotificationService {
           priority: Priority.high,
           playSound: true,
           enableVibration: true,
+          actions: [
+            AndroidNotificationAction('snooze', 'Snooze 5 min', showsUserInterface: true),
+            AndroidNotificationAction('dismiss', 'Dismiss'),
+          ],
         ),
-        windows: WindowsNotificationDetails(),
+        windows: WindowsNotificationDetails(actions: [
+          WindowsAction(content: 'Snooze 5 min', arguments: 'snooze'),
+          WindowsAction(content: 'Dismiss', arguments: 'dismiss'),
+        ]),
       ),
       androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
       payload: 'timer:$id',
@@ -131,6 +142,32 @@ class AppNotificationService {
   Future<void> cancelTimer(String id) async {
     await initialize();
     await _plugin.cancel(id: idFor('timer:$id'));
+  }
+
+  Future<void> _scheduleSnooze(String? payload) async {
+    if (payload == null || !(payload.startsWith('alarm:') || payload.startsWith('timer:'))) return;
+    final at = DateTime.now().add(const Duration(minutes: 5));
+    final id = idFor('snooze:$payload:${at.millisecondsSinceEpoch}');
+    await _plugin.zonedSchedule(
+      id: id,
+      title: 'Snoozed reminder',
+      body: 'Your reminder is due again.',
+      scheduledDate: tz.TZDateTime.from(at, tz.local),
+      notificationDetails: const NotificationDetails(
+        android: AndroidNotificationDetails(
+          'taskblasterplus_alarms',
+          'Alarms',
+          channelDescription: 'Snoozed reminders',
+          importance: Importance.max,
+          priority: Priority.max,
+          playSound: true,
+          enableVibration: true,
+        ),
+        windows: WindowsNotificationDetails(),
+      ),
+      androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
+      payload: payload,
+    );
   }
 
   Future<void> _scheduleAlarmOccurrences(
@@ -186,8 +223,15 @@ class AppNotificationService {
             priority: Priority.max,
             playSound: true,
             enableVibration: true,
+            actions: [
+              AndroidNotificationAction('snooze', 'Snooze 5 min', showsUserInterface: true),
+              AndroidNotificationAction('dismiss', 'Dismiss'),
+            ],
           ),
-          windows: WindowsNotificationDetails(),
+          windows: WindowsNotificationDetails(actions: [
+            WindowsAction(content: 'Snooze 5 min', arguments: 'snooze'),
+            WindowsAction(content: 'Dismiss', arguments: 'dismiss'),
+          ]),
         ),
         androidScheduleMode: exactAllowed ? AndroidScheduleMode.exactAllowWhileIdle : AndroidScheduleMode.inexactAllowWhileIdle,
         payload: 'alarm:$id',
