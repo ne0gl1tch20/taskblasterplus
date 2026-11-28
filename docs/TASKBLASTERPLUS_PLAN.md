@@ -1,6 +1,6 @@
 # TaskBlasterPlus — Product and Implementation Plan
 
-**Status:** Milestone 0 in progress  
+**Status:** Milestone 0 and module verification in progress  
 **Repository:** ne0gl1tch20/taskblasterplus  
 **Target platforms:** Android and Windows  
 **Architecture:** Flutter host + fully HTML/CSS/JavaScript UI + Dart application backend
@@ -577,4 +577,6 @@ A feature is complete only when:
 
 ---
 
-**Current status:** Milestone 0 remains in progress because native runner generation, CI results and on-device/desktop bridge round-trip checks are pending. The task manager now has SQLite-backed persistence, one-time transactional import of the previous JSON save, task CRUD, priorities, due dates, search, All/To do/Today/Upcoming/Overdue/Completed views and serialized repository writes. Automated tests cover persistence, concurrent creates, migration and corrupted-import safety, but successful CI verification is still pending. Categories, task history, backup/restore and platform checks remain outstanding. Do not describe later modules as implemented until their code and acceptance checks exist.
+**Current status (2026-11-28):** Milestone 0 remains in progress because the Android/Windows runner builds, CI and on-device/desktop bridge round-trip checks are not yet confirmed. The shared HTML UI now includes task management with priorities, date/time due values, tags, filters, sorting and progress; Quiz Studio with prompt generation, strict JSON validation, preview, local grading and attempt history; Pomodoro focus with persisted deadline state and session history; stopwatch/laps; countdown; an in-app alarm list; settings and JSON workspace backup/restore; debug-only developer diagnostics and rollback; and an optional PIN app lock backed by platform secure storage. The repository now has versioned SQLite workspace documents and snapshot-before-restore rollback.
+
+**Known limitations still open:** alarms currently alert only while the app is open and are not OS-scheduled; biometric/Windows Hello unlock is not implemented; task activity history is not implemented; categories are currently simple task tags rather than a separate managed category entity; import preview/diff and task-history browsing remain outstanding; and Windows/Android manual checks have not been completed. The app lock is a privacy barrier, not database encryption. Automated CI is being rerun after fixing formatting and task-tag persistence defects. Keep milestone checkboxes open until their acceptance checks pass.
