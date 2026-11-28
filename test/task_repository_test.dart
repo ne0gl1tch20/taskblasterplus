@@ -27,6 +27,16 @@ void main() {
     expect(restored.single.notes, 'AP');
   });
 
+  test('keeps every task when creates arrive concurrently', () async {
+    await Future.wait(
+      List.generate(32, (index) => repository.create(title: 'Concurrent $index')),
+    );
+
+    final saved = await repository.getAll();
+    expect(saved, hasLength(32));
+    expect(saved.map((task) => task.id).toSet(), hasLength(32));
+  });
+
   test('rejects blank titles', () async {
     await expectLater(repository.create(title: '  '), throwsArgumentError);
   });
