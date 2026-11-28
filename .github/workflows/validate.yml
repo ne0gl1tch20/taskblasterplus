@@ -28,8 +28,7 @@ jobs:
         run: flutter analyze
       - name: Test
         run: flutter test
-      - name: Validate bundled HTML
+      - name: Validate bundled HTML and JavaScript
         run: |
           test -s assets/web/index.html
-          grep -q 'TaskBlasterBridgeReceive' assets/web/index.html
-          grep -q 'prefers-reduced-motion' assets/web/index.html
+          node tool/validate_web.mjs
