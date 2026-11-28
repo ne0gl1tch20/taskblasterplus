@@ -112,6 +112,8 @@
   let sortMode = 'due';
   let toastTimer;
   let currentPage = 'tasks';
+  let idleLockTimer = null;
+  let idleLockDeadline = 0;
   let activeQuiz = null;
   let activeTimer = null;
   let focusTick = null;
@@ -279,6 +281,19 @@
     if (!response.ok) throw new Error(response.error?.message || 'Could not save data.');
     return true;
   }
+  function armIdleLock(){
+    clearTimeout(idleLockTimer);
+    idleLockDeadline=Date.now()+5*60*1000;
+    idleLockTimer=setTimeout(async()=>{const status=await send('app.lock.status');if(status.ok&&status.result.enabled){await send('app.lock.relock');setPage('lock');}},5*60*1000);
+  }
+  function noteActivity(){
+    if(currentPage==='lock')return;
+    if(!idleLockDeadline)return;
+    if(Date.now()>=idleLockDeadline){clearTimeout(idleLockTimer);send('app.lock.relock').then(()=>setPage('lock'));return;}
+    armIdleLock();
+  }
+  ['pointerdown','keydown','touchstart'].forEach(type=>document.addEventListener(type,noteActivity,{passive:true}));
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden&&idleLockDeadline&&Date.now()>=idleLockDeadline){clearTimeout(idleLockTimer);send('app.lock.relock').then(()=>setPage('lock'));}});
   function setPage(page) {
     currentPage = page;
     $('#taskView').hidden = page !== 'tasks';
@@ -344,7 +359,7 @@
       '<div class="module-card" id="developerCard" hidden><h3>Developer Settings</h3><p>Debug-build diagnostics and save inspection. Imports are schema-validated and transactional.</p><div class="module-actions"><button class="primary" id="inspectSave">Inspect save</button><button class="secondary" id="runDiagnostics">Run diagnostics</button><button class="secondary" id="rollbackSave">Rollback last restore</button></div><pre class="module-output" id="developerOutput"></pre></div><div class="module-card"><h3>Keyboard shortcuts</h3><p><b>N</b> New task · <b>/</b> Search · <b>Esc</b> Close dialogs.</p></div><div class="module-card"><h3>About</h3><p>TaskBlasterPlus · Offline-first productivity workspace.</p><p class="helper">Some OS integrations such as guaranteed background alarms and biometric lock are not available yet.</p></div></div>';
       const lockStatus=await send('app.lock.status');
       $('#lockStatus').textContent=lockStatus.ok?(lockStatus.result.enabled?'App lock is enabled.':'App lock is disabled.'):'Secure storage is unavailable on this device.';
-      $('#lockForm').onsubmit=async event=>{event.preventDefault();const pin=$('#lockPin').value,confirmation=$('#lockConfirm').value;const reply=await send('app.lock.configure',{pin,confirmation});if(!reply.ok){$('#lockStatus').textContent=reply.error.message;return;}$('#lockStatus').textContent='App lock enabled. It will be required the next time the app starts.';$('#lockForm').reset();notify('App lock enabled');};
+      $('#lockForm').onsubmit=async event=>{event.preventDefault();const pin=$('#lockPin').value,confirmation=$('#lockConfirm').value;const reply=await send('app.lock.configure',{pin,confirmation});if(!reply.ok){$('#lockStatus').textContent=reply.error.message;return;}$('#lockStatus').textContent='App lock enabled. It locks on app launch and after 5 minutes of inactivity.';$('#lockForm').reset();notify('App lock enabled');};
       $('#disableLock').onclick=async()=>{const pin=prompt('Enter your current PIN to disable app lock');if(pin===null)return;const reply=await send('app.lock.disable',{pin});$('#lockStatus').textContent=reply.ok?'App lock disabled.':reply.error.message;};
       $('#relockNow').onclick=async()=>{await send('app.lock.relock');setPage('lock');};
       const ping=await send('app.ping');
