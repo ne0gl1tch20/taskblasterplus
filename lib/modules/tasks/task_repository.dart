@@ -50,7 +50,7 @@ class TaskRepository {
     final database = await factory.openDatabase(
       path,
       options: OpenDatabaseOptions(
-        version: 2,
+        version: 3,
         onCreate: (db, version) async {
           await db.execute('''
             CREATE TABLE tasks (
@@ -61,6 +61,7 @@ class TaskRepository {
               created_at TEXT NOT NULL,
               updated_at TEXT NOT NULL,
               due_at TEXT,
+              tags_json TEXT NOT NULL DEFAULT '[]',
               is_completed INTEGER NOT NULL DEFAULT 0 CHECK(is_completed IN (0, 1))
             )
           ''');
@@ -90,6 +91,9 @@ class TaskRepository {
                 updated_at TEXT NOT NULL
               )
             ''');
+          }
+          if (oldVersion < 3) {
+            await db.execute("ALTER TABLE tasks ADD COLUMN tags_json TEXT NOT NULL DEFAULT '[]'");
           }
         },
       ),
@@ -180,12 +184,14 @@ class TaskRepository {
     String notes = '',
     TaskPriority priority = TaskPriority.normal,
     DateTime? dueAt,
+    List<String> tags = const [],
   }) {
     return _serialize(() async {
       final cleanTitle = title.trim();
       if (cleanTitle.isEmpty || cleanTitle.length > 160) {
         throw ArgumentError('Task title must contain 1 to 160 characters.');
       }
+      _validateTags(tags);
       if (notes.length > 5000) {
         throw ArgumentError('Notes cannot exceed 5000 characters.');
       }
@@ -208,6 +214,7 @@ class TaskRepository {
         updatedAt: now,
         dueAt: dueAt?.toUtc(),
         isCompleted: false,
+        tags: tags,
       );
       await _database.insert('tasks', _rowFromTask(task));
       return task;
@@ -220,12 +227,14 @@ class TaskRepository {
     required String notes,
     required TaskPriority priority,
     DateTime? dueAt,
+    List<String> tags = const [],
   }) {
     return _serialize(() async {
       final cleanTitle = title.trim();
       if (cleanTitle.isEmpty || cleanTitle.length > 160) {
         throw ArgumentError('Task title must contain 1 to 160 characters.');
       }
+      _validateTags(tags);
       if (notes.length > 5000) {
         throw ArgumentError('Notes cannot exceed 5000 characters.');
       }
@@ -238,6 +247,7 @@ class TaskRepository {
         priority: priority,
         dueAt: dueAt?.toUtc(),
         clearDueAt: dueAt == null,
+        tags: tags,
         updatedAt: DateTime.now().toUtc(),
       );
       await _database.update(
@@ -417,6 +427,12 @@ class TaskRepository {
     if (key.trim().isEmpty || key.length > 120 ||
         !RegExp(r'^[a-zA-Z0-9._-]+
 
+  static void _validateTags(List<String> tags) {
+    if (tags.length > 10 || tags.any((tag) => tag.trim().isEmpty || tag.trim().length > 24)) {
+      throw ArgumentError('Use up to 10 tags, each 1 to 24 characters.');
+    }
+  }
+
   static Map<String, Object?> _rowFromTask(Task task) => {
         'id': task.id,
         'title': task.title,
@@ -425,6 +441,7 @@ class TaskRepository {
         'created_at': task.createdAt.toUtc().toIso8601String(),
         'updated_at': task.updatedAt.toUtc().toIso8601String(),
         'due_at': task.dueAt?.toUtc().toIso8601String(),
+        'tags_json': jsonEncode(task.tags),
         'is_completed': task.isCompleted ? 1 : 0,
       };
 
@@ -437,6 +454,7 @@ class TaskRepository {
         'updatedAt': row['updated_at'],
         'dueAt': row['due_at'],
         'isCompleted': row['is_completed'] == 1,
+        'tags': jsonDecode(row['tags_json'] as String),
       });
 }
 ).hasMatch(key)) {
