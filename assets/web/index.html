@@ -9,7 +9,7 @@
 :root{color-scheme:light;--bg:#f7f2fa;--surface:#fff;--surface2:#f0ebf4;--ink:#1d1b20;--muted:#625b66;--primary:#6750a4;--on-primary:#fff;--outline:#79747e;--soft:#eaddff;--success:#386a20;--danger:#b3261e;--shadow:0 10px 30px #241a3210;font-family:Inter,Roboto,"Segoe UI",sans-serif}
 :root[data-theme="dark"]{color-scheme:dark;--bg:#141218;--surface:#211f26;--surface2:#302d36;--ink:#e7e0e8;--muted:#c9c1cc;--primary:#d0bcff;--on-primary:#381e72;--outline:#938d99;--soft:#4a376b;--success:#b5d99c;--danger:#ffb4ab;--shadow:0 10px 30px #0004}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);min-height:100vh}button,input,textarea,select{font:inherit}button{cursor:pointer}button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid var(--primary);outline-offset:2px}.app{max-width:1040px;margin:auto;padding:22px clamp(15px,4vw,38px) 40px}.top{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:24px}.brand{display:flex;align-items:center;gap:11px}.logo{width:43px;height:43px;border-radius:15px;background:var(--soft);display:grid;place-items:center;color:var(--primary);font-size:23px}.eyebrow{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-weight:750}.brand h1{font-size:19px;margin:2px 0 0;letter-spacing:-.04em}.icon-btn{border:0;border-radius:50%;width:44px;height:44px;background:var(--surface2);color:var(--ink);font-size:19px}.hero{border-radius:29px;padding:clamp(22px,4vw,34px);background:linear-gradient(130deg,var(--soft),var(--surface2));box-shadow:var(--shadow)}.hero-top{display:flex;justify-content:space-between;align-items:center;gap:12px}.pill{display:inline-flex;align-items:center;gap:7px;border-radius:999px;padding:7px 11px;background:var(--surface);font-size:11px;font-weight:750;color:var(--success)}.dot{width:7px;height:7px;border-radius:50%;background:currentColor}.hero h2{font-size:clamp(28px,5vw,42px);line-height:1.05;letter-spacing:-.055em;margin:16px 0 9px}.hero p{color:var(--muted);line-height:1.5;margin:0;max-width:560px}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:18px 0 25px}.stat{background:var(--surface);border:1px solid color-mix(in srgb,var(--outline) 14%,transparent);border-radius:19px;padding:15px}.stat strong{font-size:24px;letter-spacing:-.05em}.stat span{display:block;color:var(--muted);font-size:12px;margin-top:2px}.section-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:20px 1px 12px}.section-head h3{font-size:20px;letter-spacing:-.035em;margin:0}.primary{border:0;border-radius:999px;padding:12px 17px;background:var(--primary);color:var(--on-primary);font-weight:750;box-shadow:0 3px 9px #0001}.primary:active,.secondary:active,.icon-btn:active{transform:scale(.97)}.toolbar{display:flex;gap:10px;margin-bottom:13px}.search{flex:1;min-width:0;border:1px solid var(--outline);border-radius:15px;background:var(--surface);padding:12px 14px;color:var(--ink)}.filters{display:flex;gap:7px;overflow:auto;padding:2px 0 9px;scrollbar-width:thin}.filter{border:1px solid var(--outline);border-radius:999px;background:transparent;color:var(--ink);padding:8px 13px;white-space:nowrap;font-size:12px;font-weight:700}.filter.active{background:var(--soft);border-color:transparent;color:var(--ink)}.task-list{display:grid;gap:10px}.task{display:flex;align-items:flex-start;gap:12px;background:var(--surface);border:1px solid color-mix(in srgb,var(--outline) 16%,transparent);border-radius:19px;padding:15px;box-shadow:var(--shadow);animation:enter .2s ease both}.check{appearance:none;flex:0 0 23px;width:23px;height:23px;border:1.7px solid var(--outline);border-radius:8px;margin:1px 0 0;display:grid;place-items:center;cursor:pointer}.check:checked{background:var(--primary);border-color:var(--primary)}.check:checked:after{content:"✓";color:var(--on-primary);font-weight:900}.task-main{flex:1;min-width:0}.task-title{font-size:15px;font-weight:750;overflow-wrap:anywhere}.task.completed .task-title{text-decoration:line-through;color:var(--muted)}.task-notes{font-size:12px;color:var(--muted);margin-top:5px;white-space:pre-wrap;overflow-wrap:anywhere}.meta{display:flex;align-items:center;flex-wrap:wrap;gap:7px;margin-top:9px}.tag{border-radius:999px;background:var(--surface2);padding:4px 8px;font-size:10px;color:var(--muted);font-weight:750}.tag.high{color:var(--danger)}.task-actions{display:flex;gap:4px}.mini{border:0;background:transparent;color:var(--muted);width:34px;height:34px;border-radius:50%;font-size:16px}.mini:hover{background:var(--surface2);color:var(--ink)}.empty{padding:34px 18px;text-align:center;background:var(--surface);border-radius:22px;border:1px dashed var(--outline)}.empty .symbol{font-size:32px}.empty strong{display:block;margin:8px 0 4px}.empty p{color:var(--muted);font-size:13px;margin:0}.bridge{margin-top:17px;color:var(--muted);font-size:11px;display:flex;align-items:center;gap:8px}.bridge .dot{color:var(--success)}
-.primary-nav{display:flex;align-items:center;gap:7px;margin:0 0 22px;padding:7px;background:var(--surface);border:1px solid color-mix(in srgb,var(--outline) 15%,transparent);border-radius:20px;box-shadow:var(--shadow)}
+.primary-nav{display:flex;align-items:center;gap:7px;margin:0 0 22px;overflow-x:auto;padding:7px;background:var(--surface);border:1px solid color-mix(in srgb,var(--outline) 15%,transparent);border-radius:20px;box-shadow:var(--shadow)}
 .nav-item{display:flex;align-items:center;justify-content:center;gap:9px;min-height:44px;padding:0 17px;border:0;border-radius:14px;background:transparent;color:var(--muted);font-size:13px;font-weight:750;transition:background .2s,color .2s,transform .2s;flex:1}
 .nav-item .nav-icon{font-size:18px;line-height:1}
 .nav-item:hover{background:var(--surface2);color:var(--ink)}
@@ -71,7 +71,7 @@
 .answer-option input{width:auto}
 .result-score{font-size:32px;font-weight:850;letter-spacing:-.05em}
 @media(prefers-reduced-motion:no-preference){.module-card{transition:transform .2s,box-shadow .2s}.module-card:hover{transform:translateY(-2px);box-shadow:0 15px 38px #0002}}
-@media(max-width:560px){.module-heading{margin-top:8px}.module-grid{grid-template-columns:1fr}.module-card{padding:16px}}
+@media(max-width:560px){.nav-item{flex:0 0 auto;padding:0 12px;font-size:11px}.module-heading{margin-top:8px}.module-grid{grid-template-columns:1fr}.module-card{padding:16px}}
 </style>
 </head>
 <body>
@@ -79,6 +79,8 @@
 <header class="top"><div class="brand"><div class="logo" aria-hidden="true">✦</div><div><div class="eyebrow">Personal workspace</div><h1>TaskBlasterPlus</h1></div></div><button class="icon-btn" id="themeToggle" aria-label="Toggle dark mode" title="Toggle theme">◐</button></header>
 <nav class="primary-nav" aria-label="Main navigation">
 <button class="nav-item active" data-page="tasks"><span class="nav-icon">▦</span><span>Tasks</span></button>
+<button class="nav-item" data-page="categories"><span class="nav-icon">◈</span><span>Categories</span></button>
+<button class="nav-item" data-page="history"><span class="nav-icon">↺</span><span>History</span></button>
 <button class="nav-item" data-page="quiz"><span class="nav-icon">☷</span><span>Quiz</span></button>
 <button class="nav-item" data-page="focus"><span class="nav-icon">◷</span><span>Focus</span></button>
 <button class="nav-item" data-page="tools"><span class="nav-icon">◉</span><span>Tools</span></button>
@@ -97,7 +99,8 @@
 <dialog id="taskDialog"><form class="dialog-body" id="taskForm"><div class="dialog-head"><h3 id="dialogTitle">New task</h3><button class="close" type="button" id="closeDialog" aria-label="Close">×</button></div>
 <input type="hidden" id="taskId">
 <div class="field"><label for="title">Task title</label><input id="title" maxlength="160" required placeholder="What needs to get done?"></div>
-<div class="field"><label for="notes">Notes <span>(optional)</span></label><textarea id="notes" maxlength="5000" placeholder="Add a little detail…"></textarea></div><div class="field"><label for="tags">Categories / tags <span>(comma separated, up to 10)</span></label><input id="tags" maxlength="260" placeholder="School, AP, Personal"></div>
+<div class="field"><label for="notes">Notes <span>(optional)</span></label><textarea id="notes" maxlength="5000" placeholder="Add a little detail…"></textarea></div><div class="field"><label for="category">Category</label><select id="category"><option value="General">General</option></select></div>
+<div class="field"><label for="tags">Tags <span>(comma separated, up to 10)</span></label><input id="tags" maxlength="260" placeholder="School, AP, Personal"></div>
 <div class="two"><div class="field"><label for="priority">Priority</label><select id="priority"><option value="normal">Normal</option><option value="high">High</option><option value="low">Low</option></select></div><div class="field"><label for="dueAt">Due date & time</label><input id="dueAt" type="datetime-local"></div></div>
 <div class="dialog-actions"><button class="secondary" type="button" id="cancelDialog">Cancel</button><button class="primary" type="submit">Save task</button></div></form></dialog>
 <script>
@@ -108,6 +111,7 @@
   const pending = new Map();
   let sequence = 0;
   let tasks = [];
+  let categories = ['General'];
   let filter = 'all';
   let sortMode = 'due';
   let toastTimer;
@@ -180,7 +184,7 @@
     const visible = tasks.filter(task => {
       const due = task.dueAt ? new Date(task.dueAt) : null;
       const dueDay = due ? new Date(due.getFullYear(), due.getMonth(), due.getDate()) : null;
-      const matchesQuery = !query || (task.title + ' ' + task.notes + ' ' + (task.tags||[]).join(' ')).toLowerCase().includes(query);
+      const matchesQuery = !query || (task.title + ' ' + task.notes + ' ' + (task.tags||[]).join(' ')+' '+(task.category||'General')).toLowerCase().includes(query);
       const matchesFilter = filter === 'all' ||
         (filter === 'open' && !task.isCompleted) ||
         (filter === 'completed' && task.isCompleted) ||
@@ -225,6 +229,7 @@
         '<div class="task-main"><div class="task-title">' + escapeHtml(task.title) + '</div>' +
         (task.notes ? '<div class="task-notes">' + escapeHtml(task.notes) + '</div>' : '') +
         '<div class="meta"><span class="tag ' + (task.priority === 'high' ? 'high' : '') + '">' + priority + '</span>' +
+        '<span class="tag category-tag">' + escapeHtml(task.category || 'General') + '</span>' +
         (due ? '<span class="tag">Due ' + escapeHtml(due) + '</span>' : '') +
         (task.tags||[]).map(tag=>'<span class="tag">'+escapeHtml(tag)+'</span>').join('') +
         (task.isCompleted ? '<span class="tag">Done</span>' : '') + '</div></div>' +
@@ -247,18 +252,30 @@
       return;
     }
     tasks = reply.result.tasks || [];
+    const categoryReply = await send('tasks.categories.list');
+    categories = categoryReply.ok ? categoryReply.result.categories : ['General'];
     $('#connection').textContent = 'Saved on this device';
     $('#bridgeStatus span:last-child').textContent = 'Your tasks are stored locally by the Dart app backend.';
     render();
   }
 
+  function renderCategoryOptions(selected = 'General') {
+    const select = $('#category');
+    if (!select) return;
+    const names = [...new Set(['General', ...categories, selected])];
+    select.innerHTML = names.map(name => '<option value="'+escapeHtml(name)+'">'+escapeHtml(name)+'</option>').join('');
+    select.value = selected;
+  }
+
   function openEditor(task) {
     $('#taskForm').reset();
+    renderCategoryOptions(task?.category || 'General');
     $('#taskId').value = task?.id || '';
     $('#dialogTitle').textContent = task ? 'Edit task' : 'New task';
     $('#title').value = task?.title || '';
     $('#notes').value = task?.notes || '';
     $('#tags').value = (task?.tags || []).join(', ');
+    $('#category').value = task?.category || 'General';
     $('#priority').value = task?.priority || 'normal';
     if(task?.dueAt){const due=new Date(task.dueAt);$('#dueAt').value=new Date(due.getTime()-due.getTimezoneOffset()*60000).toISOString().slice(0,16);}else $('#dueAt').value='';
     dialog.showModal();
@@ -307,7 +324,25 @@
   }
   async function renderModule(page) {
     const host = $('#moduleView');
-    if (page === 'quiz') {
+    if (page === 'lock') {
+      host.innerHTML=moduleHeader('Workspace locked','Unlock to access your local tasks and saved modules.')+
+      '<div class="module-card"><form id="unlockForm" class="module-form"><label>App PIN<input id="unlockPin" type="password" inputmode="numeric" minlength="4" maxlength="8" pattern="[0-9]{4,8}" autocomplete="current-password" required></label><button class="primary" type="submit">Unlock with PIN</button></form><div class="module-actions"><button class="secondary" id="biometricUnlock" hidden>Use fingerprint / Windows Hello</button></div><p id="unlockError" class="helper" role="status"></p></div>';
+      $('#unlockForm').onsubmit=async event=>{event.preventDefault();const reply=await send('app.lock.unlock',{pin:$('#unlockPin').value});if(!reply.ok){$('#unlockError').textContent=reply.error.message;$('#unlockPin').value='';return;}idleLockDeadline=0;setPage('tasks');await refresh();};
+      const biometric=await send('app.lock.biometric.status');
+      if(biometric.ok&&biometric.result.enabled&&biometric.result.supported){$('#biometricUnlock').hidden=false;$('#biometricUnlock').onclick=async()=>{const reply=await send('app.lock.biometric.unlock');if(!reply.ok){$('#unlockError').textContent=reply.error.message;return;}idleLockDeadline=0;setPage('tasks');await refresh();};}
+      return;
+    } else if (page === 'categories') {
+      host.innerHTML=moduleHeader('Categories','Organize tasks with managed categories. Deleting a category moves its tasks to General.')+
+      '<div class="module-card"><form id="categoryForm" class="module-form"><label>New category<input id="newCategory" maxlength="40" required placeholder="School, Personal, Work"></label><button class="primary" type="submit">Add category</button></form><div id="categoryList" class="question-list"></div></div>';
+      const draw=async()=>{const reply=await send('tasks.categories.list');if(!reply.ok){$('#categoryList').textContent=reply.error.message;return;}categories=reply.result.categories;$('#categoryList').innerHTML=categories.map(name=>'<div class="question-card"><strong>'+escapeHtml(name)+'</strong>'+(name.toLowerCase()==='general'?' <span class="helper">Default</span>':' <div class="module-actions"><button class="secondary" data-rename-category="'+escapeHtml(name)+'">Rename</button><button class="secondary" data-delete-category="'+escapeHtml(name)+'">Delete</button></div>')+'</div>').join('');$('#categoryList').querySelectorAll('[data-rename-category]').forEach(button=>button.onclick=async()=>{const next=prompt('Rename category',button.dataset.renameCategory);if(next===null)return;const changed=await send('tasks.categories.rename',{oldName:button.dataset.renameCategory,newName:next});if(!changed.ok){notify(changed.error.message);return;}await draw();await refresh();});$('#categoryList').querySelectorAll('[data-delete-category]').forEach(button=>button.onclick=async()=>{if(!confirm('Delete "'+button.dataset.deleteCategory+'"? Its tasks will move to General.'))return;const changed=await send('tasks.categories.delete',{name:button.dataset.deleteCategory});if(!changed.ok){notify(changed.error.message);return;}await draw();await refresh();});};
+      $('#categoryForm').onsubmit=async event=>{event.preventDefault();const reply=await send('tasks.categories.create',{name:$('#newCategory').value});if(!reply.ok){notify(reply.error.message);return;}$('#newCategory').value='';await draw();await refresh();notify('Category added');};
+      await draw();return;
+    } else if (page === 'history') {
+      host.innerHTML=moduleHeader('Task history','A local audit trail of task creation, edits, completion and deletion.')+
+      '<div class="module-card"><div class="module-actions"><button class="secondary" id="refreshHistory">Refresh history</button></div><div id="taskHistoryList" class="question-list">Loading history…</div></div>';
+      const draw=async()=>{const reply=await send('tasks.history.list',{limit:250});if(!reply.ok){$('#taskHistoryList').textContent=reply.error.message;return;}const items=reply.result.history||[];$('#taskHistoryList').innerHTML=items.length?items.map(item=>{const snap=item.snapshot||{};return '<div class="question-card"><div class="section-head"><strong>'+escapeHtml(snap.title||'Deleted task')+'</strong><span class="tag">'+escapeHtml(item.action)+'</span></div><p class="helper">'+escapeHtml(new Date(item.createdAt).toLocaleString())+' · '+escapeHtml(snap.category||'General')+' · '+escapeHtml(snap.priority||'')+'</p>'+(snap.notes?'<p>'+escapeHtml(snap.notes)+'</p>':'')+'</div>';}).join(''):'No task history yet.';};
+      $('#refreshHistory').onclick=draw;await draw();return;
+    } else if (page === 'quiz') {
       host.innerHTML = moduleHeader('Quiz studio','Turn your reviewer into a self-checking quiz. AI generation happens in the tool you choose.') +
       '<div class="module-card"><h3>Create a quiz prompt</h3><form id="quizPromptForm" class="module-form">'+
       '<label>Quiz title<input id="quizTitle" maxlength="120" required placeholder="e.g. AP Endterm Review"></label>'+
@@ -351,15 +386,19 @@
       host.innerHTML=moduleHeader('Tools','Stopwatch, countdown and a local alarm list.')+
       '<div class="module-grid"><div class="module-card"><h3>Stopwatch</h3><div class="timer-face" id="stopwatchFace">00:00.00</div><div class="module-actions"><button class="primary" id="swStart">Start</button><button class="secondary" id="swLap">Lap</button><button class="secondary" id="swReset">Reset</button></div><ol id="laps" class="helper"></ol></div>'+
       '<div class="module-card"><h3>Countdown</h3><div class="timer-face" id="countdownFace">05:00</div><div class="module-form"><label>Minutes<input id="countdownMinutes" type="number" min="1" max="1440" value="5"></label></div><div class="module-actions"><button class="primary" id="cdStart">Start</button><button class="secondary" id="cdPause">Pause</button><button class="secondary" id="cdReset">Reset</button></div><p class="helper" id="countdownStatus">Ready.</p></div>'+
-      '<div class="module-card"><h3>Alarms</h3><p>Alarms are stored locally and checked while the app is open. They do not ring when the app is closed or suspended.</p><form id="alarmForm" class="module-form"><label>Time<input id="alarmTime" type="time" required></label><label>Label<input id="alarmLabel" maxlength="80" placeholder="Wake up"></label><label><span>Repeat</span><select id="alarmRepeat"><option value="once">Once</option><option value="daily">Every day</option><option value="weekdays">Weekdays</option></select></label><button class="primary" type="submit">Add alarm</button></form><div id="alarmList" class="helper"></div></div></div>';
+      '<div class="module-card"><h3>Alarms</h3><p>Scheduled system notifications can alert while TaskBlasterPlus is closed. Android may require notification and exact-alarm permissions. Windows one-shot alerts are scheduled by the OS; recurring alarms are refreshed as a rolling 14-day schedule whenever the app opens.</p><form id="alarmForm" class="module-form"><label>Time<input id="alarmTime" type="time" required></label><label>Label<input id="alarmLabel" maxlength="80" placeholder="Wake up"></label><label><span>Repeat</span><select id="alarmRepeat"><option value="once">Once</option><option value="daily">Every day</option><option value="weekdays">Weekdays</option></select></label><button class="primary" type="submit">Add alarm</button></form><div class="module-actions"><button class="secondary" id="refreshAlarms">Enable / refresh alarm notifications</button></div><p id="alarmStatus" class="helper"></p><div id="alarmList" class="helper"></div></div></div>';
         initTools();
     } else if (page === 'settings') {
       host.innerHTML=moduleHeader('Settings','Personalize your workspace and manage your data.')+
-      '<div class="module-grid"><div class="module-card"><h3>App lock</h3><p>Optional 4–8 digit PIN gate. The PIN verifier is stored using platform secure storage, not in backups. This is a privacy barrier, not database encryption. There is no master PIN: forgetting it may require clearing app data and losing local records.</p><form id="lockForm" class="module-form"><label>New PIN<input id="lockPin" type="password" inputmode="numeric" minlength="4" maxlength="8" pattern="[0-9]{4,8}" placeholder="4–8 digits"></label><label>Confirm PIN<input id="lockConfirm" type="password" inputmode="numeric" minlength="4" maxlength="8" pattern="[0-9]{4,8}" placeholder="Confirm PIN"></label><button class="primary" type="submit">Enable / change PIN</button></form><div class="module-actions"><button class="secondary" id="disableLock">Disable app lock</button><button class="secondary" id="relockNow">Lock now</button></div><p id="lockStatus" class="helper"></p></div><div class="module-card"><h3>Appearance</h3><label class="module-form">Theme<select id="themeSetting"><option value="system">System default</option><option value="light">Light</option><option value="dark">Dark</option></select></label><div class="module-actions"><button class="primary" id="saveTheme">Save appearance</button></div></div>'+
-      '<div class="module-card"><h3>Backup & restore</h3><p>Export tasks and module data as a JSON backup. Restore replaces the current workspace after validation.</p><div class="module-actions"><button class="primary" id="exportBackup">Export backup</button><label class="secondary" style="cursor:pointer">Restore JSON<input id="restoreBackup" type="file" accept="application/json,.json" hidden></label></div><p class="helper" id="backupStatus"></p></div>'+
+      '<div class="module-grid"><div class="module-card"><h3>App lock</h3><p>Optional 4–8 digit PIN gate. The PIN verifier is stored using platform secure storage, not in backups. This is a privacy barrier, not database encryption. There is no master PIN: forgetting it may require clearing app data and losing local records.</p><form id="lockForm" class="module-form"><label>New PIN<input id="lockPin" type="password" inputmode="numeric" minlength="4" maxlength="8" pattern="[0-9]{4,8}" placeholder="4–8 digits"></label><label>Confirm PIN<input id="lockConfirm" type="password" inputmode="numeric" minlength="4" maxlength="8" pattern="[0-9]{4,8}" placeholder="Confirm PIN"></label><button class="primary" type="submit">Enable / change PIN</button></form><div class="module-actions"><button class="secondary" id="disableLock">Disable app lock</button><button class="secondary" id="relockNow">Lock now</button></div><div class="module-form"><label>Current PIN to enable quick unlock<input id="biometricPin" type="password" inputmode="numeric" minlength="4" maxlength="8" placeholder="Current app PIN"></label><div class="module-actions"><button class="secondary" id="enableBiometric">Enable fingerprint / Windows Hello</button><button class="secondary" id="disableBiometric">Disable quick unlock</button></div></div><p id="biometricStatus" class="helper"></p><p id="lockStatus" class="helper"></p></div><div class="module-card"><h3>Appearance</h3><label class="module-form">Theme<select id="themeSetting"><option value="system">System default</option><option value="light">Light</option><option value="dark">Dark</option></select></label><div class="module-actions"><button class="primary" id="saveTheme">Save appearance</button></div></div>'+
+      '<div class="module-card"><h3>Backup & restore</h3><p>Export tasks, categories and module data as a JSON backup. Review the diff before restoring.</p><div class="module-actions"><button class="primary" id="exportBackup">Export backup</button><label class="secondary" style="cursor:pointer">Restore JSON<input id="restoreBackup" type="file" accept="application/json,.json" hidden></label></div><p class="helper" id="backupStatus"></p><div id="backupPreview"></div></div>'+
       '<div class="module-card" id="developerCard" hidden><h3>Developer Settings</h3><p>Debug-build diagnostics and save inspection. Imports are schema-validated and transactional.</p><div class="module-actions"><button class="primary" id="inspectSave">Inspect save</button><button class="secondary" id="runDiagnostics">Run diagnostics</button><button class="secondary" id="rollbackSave">Rollback last restore</button></div><pre class="module-output" id="developerOutput"></pre></div><div class="module-card"><h3>Keyboard shortcuts</h3><p><b>N</b> New task · <b>/</b> Search · <b>Esc</b> Close dialogs.</p></div><div class="module-card"><h3>About</h3><p>TaskBlasterPlus · Offline-first productivity workspace.</p><p class="helper">Some OS integrations such as guaranteed background alarms and biometric lock are not available yet.</p></div></div>';
       const lockStatus=await send('app.lock.status');
       $('#lockStatus').textContent=lockStatus.ok?(lockStatus.result.enabled?'App lock is enabled.':'App lock is disabled.'):'Secure storage is unavailable on this device.';
+      const biometricStatus=await send('app.lock.biometric.status');
+      $('#biometricStatus').textContent=biometricStatus.ok?(biometricStatus.result.supported?'Device authentication is available.':'No biometric or Windows Hello authentication is available.'):'Device authentication status unavailable.';
+      $('#enableBiometric').onclick=async()=>{const reply=await send('app.lock.biometric.configure',{pin:$('#biometricPin').value});$('#biometricStatus').textContent=reply.ok?'Quick unlock enabled.':reply.error.message;$('#biometricPin').value='';};
+      $('#disableBiometric').onclick=async()=>{const pin=prompt('Enter your app PIN to disable quick unlock');if(pin===null)return;const reply=await send('app.lock.biometric.disable',{pin});$('#biometricStatus').textContent=reply.ok?'Quick unlock disabled.':reply.error.message;};
       $('#lockForm').onsubmit=async event=>{event.preventDefault();const pin=$('#lockPin').value,confirmation=$('#lockConfirm').value;const reply=await send('app.lock.configure',{pin,confirmation});if(!reply.ok){$('#lockStatus').textContent=reply.error.message;return;}$('#lockStatus').textContent='App lock enabled. It locks on app launch and after 5 minutes of inactivity.';$('#lockForm').reset();armIdleLock();notify('App lock enabled');};
       $('#disableLock').onclick=async()=>{const pin=prompt('Enter your current PIN to disable app lock');if(pin===null)return;const reply=await send('app.lock.disable',{pin});$('#lockStatus').textContent=reply.ok?'App lock disabled.':reply.error.message;if(reply.ok){clearTimeout(idleLockTimer);idleLockDeadline=0;}};
       $('#relockNow').onclick=async()=>{const status=await send('app.lock.status');if(status.ok&&status.result.enabled){await send('app.lock.relock');setPage('lock');}else notify('Enable app lock first');};
@@ -477,6 +516,7 @@
       title: $('#title').value,
       notes: $('#notes').value,
       tags: $('#tags').value.split(',').map(tag=>tag.trim()).filter(Boolean).slice(0,10),
+      category: $('#category').value,
       priority: $('#priority').value,
       dueAt: dueDateValue()
     };
