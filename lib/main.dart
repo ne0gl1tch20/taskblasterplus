@@ -158,12 +158,44 @@ class _AppHostState extends State<AppHost> {
   String? _error;
   bool _ready = false;
   bool _unlocked = false;
+  int _failedPinAttempts = 0;
+  DateTime? _pinLockoutUntil;
   TaskRepository? _tasks;
 
   @override
   void initState() {
     super.initState();
     unawaited(_initialize());
+  }
+
+
+  Future<bool> _verifyPin(String pin) async {
+    final now = DateTime.now();
+    final lockout = _pinLockoutUntil;
+    if (lockout != null && now.isBefore(lockout)) {
+      final seconds = lockout.difference(now).inSeconds + 1;
+      throw _BridgeFailure('RATE_LIMITED', 'Too many attempts. Try again in $seconds seconds.');
+    }
+    final saltText = await _secureStorage.read(key: 'taskblasterplus.pin.salt');
+    final verifierText = await _secureStorage.read(key: 'taskblasterplus.pin.verifier');
+    if (saltText == null || verifierText == null) return true;
+    final expected = base64Decode(verifierText);
+    final actual = _derivePinVerifier(pin, base64Decode(saltText));
+    var matches = expected.length == actual.length;
+    for (var i = 0; i < min(expected.length, actual.length); i++) {
+      matches = matches && expected[i] == actual[i];
+    }
+    if (!matches) {
+      _failedPinAttempts++;
+      if (_failedPinAttempts >= 5) {
+        _failedPinAttempts = 0;
+        _pinLockoutUntil = now.add(const Duration(minutes: 1));
+      }
+      throw const _BridgeFailure('INVALID_PIN', 'Incorrect PIN. Five failed attempts trigger a temporary lockout.');
+    }
+    _failedPinAttempts = 0;
+    _pinLockoutUntil = null;
+    return true;
   }
 
   Future<void> _initialize() async {
@@ -278,36 +310,13 @@ class _AppHostState extends State<AppHost> {
           break;
         case 'app.lock.unlock':
           final pin = requiredValue('pin', String) as String;
-          final saltText = await _secureStorage.read(key: 'taskblasterplus.pin.salt');
-          final verifierText = await _secureStorage.read(key: 'taskblasterplus.pin.verifier');
-          if (saltText == null || verifierText == null) {
-            _unlocked = true;
-            result = {'unlocked': true};
-            break;
-          }
-          final expected = base64Decode(verifierText);
-          final actual = _derivePinVerifier(pin, base64Decode(saltText));
-          var matches = expected.length == actual.length;
-          for (var i = 0; i < min(expected.length, actual.length); i++) {
-            matches = matches && expected[i] == actual[i];
-          }
-          if (!matches) throw const _BridgeFailure('INVALID_PIN', 'Incorrect PIN. Try again.');
+          await _verifyPin(pin);
           _unlocked = true;
           result = {'unlocked': true};
           break;
         case 'app.lock.disable':
           final pin = requiredValue('pin', String) as String;
-          final saltText = await _secureStorage.read(key: 'taskblasterplus.pin.salt');
-          final verifierText = await _secureStorage.read(key: 'taskblasterplus.pin.verifier');
-          if (saltText != null && verifierText != null) {
-            final expected = base64Decode(verifierText);
-            final actual = _derivePinVerifier(pin, base64Decode(saltText));
-            var matches = expected.length == actual.length;
-            for (var i = 0; i < min(expected.length, actual.length); i++) {
-              matches = matches && expected[i] == actual[i];
-            }
-            if (!matches) throw const _BridgeFailure('INVALID_PIN', 'Incorrect PIN. App lock remains enabled.');
-          }
+          await _verifyPin(pin);
           await _secureStorage.delete(key: 'taskblasterplus.pin.salt');
           await _secureStorage.delete(key: 'taskblasterplus.pin.verifier');
           _unlocked = true;
