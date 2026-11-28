@@ -232,6 +232,14 @@ class _AppHostState extends State<AppHost> {
         );
       }
 
+      List<String> tagsFrom(Object? value) {
+        if (value == null) return const [];
+        if (value is! List || value.any((tag) => tag is! String)) {
+          throw const FormatException('Tags must be a list of text values.');
+        }
+        return value.cast<String>();
+      }
+
       DateTime? dueDateFrom(Map<String, dynamic> params) {
         final value = params['dueAt'];
         if (value == null || value == '') return null;
@@ -276,6 +284,7 @@ class _AppHostState extends State<AppHost> {
             notes: createNotes,
             priority: priorityFrom(request.params['priority']),
             dueAt: dueDateFrom(request.params),
+            tags: tagsFrom(request.params['tags']),
           );
           result = {'task': createdTask.toJson()};
           break;
@@ -290,6 +299,7 @@ class _AppHostState extends State<AppHost> {
             notes: updateNotes,
             priority: priorityFrom(request.params['priority']),
             dueAt: dueDateFrom(request.params),
+            tags: tagsFrom(request.params['tags']),
           );
           result = {'task': updatedTask.toJson()};
           break;
