@@ -219,7 +219,7 @@ class _AppHostState extends State<AppHost> {
         if (method.startsWith('app.lock.')) rethrow;
         lockSalt = null;
       }
-      if (lockSalt != null && !_unlocked && !['app.ping', 'app.lock.status', 'app.lock.unlock', 'app.lock.biometric.unlock'].contains(method)) {
+      if (lockSalt != null && !_unlocked && !['app.ping', 'app.lock.status', 'app.lock.unlock', 'app.lock.biometric.status', 'app.lock.biometric.unlock'].contains(method)) {
         throw const _BridgeFailure('LOCKED', 'Unlock TaskBlasterPlus to continue.');
       }
       Object result;
