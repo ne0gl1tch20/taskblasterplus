@@ -88,10 +88,20 @@ class TaskRepository {
       }
 
       final now = DateTime.now().toUtc();
+      final tasks = await _readAll();
+      var highestStoredId = 0;
+      for (final existing in tasks) {
+        if (existing.id.startsWith('task-')) {
+          final suffix = int.tryParse(existing.id.substring(5));
+          if (suffix != null && suffix > highestStoredId) highestStoredId = suffix;
+        }
+      }
       final currentMicros = now.microsecondsSinceEpoch;
-      final idMicros = currentMicros > _lastGeneratedIdMicros
-          ? currentMicros
-          : _lastGeneratedIdMicros + 1;
+      final idMicros = [
+        currentMicros,
+        _lastGeneratedIdMicros + 1,
+        highestStoredId + 1,
+      ].reduce((left, right) => left > right ? left : right);
       _lastGeneratedIdMicros = idMicros;
       final task = Task(
         id: 'task-$idMicros',
@@ -103,7 +113,6 @@ class TaskRepository {
         dueAt: dueAt?.toUtc(),
         isCompleted: false,
       );
-      final tasks = await _readAll();
       tasks.add(task);
       await _save(tasks);
       return task;
