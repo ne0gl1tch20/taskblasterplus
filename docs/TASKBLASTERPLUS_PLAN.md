@@ -486,10 +486,11 @@ Milestones are ordered by dependency. Do not start broad feature work before the
 ### Milestone 2 — Task manager
 
 - [ ] Verify the SQLite store, one-time legacy JSON migration and schema initialization with passing CI tests.
-- [ ] Verify Dart task model, local repository and input validation (initial JSON-backed implementation).
-- [ ] Implement categories/tags, upcoming/overdue views and task history.
+- [ ] Verify the SQLite task model, repository and input validation.
+- [ ] Implement categories/tags and task history.
+- [ ] Verify Upcoming and Overdue views, including local-date boundary behavior.
 - [ ] Verify create, edit, complete, reopen and delete through the validated Dart bridge.
-- [ ] Verify All, To do, Today and Completed filters, search and summary counts.
+- [ ] Verify All, To do, Today, Upcoming, Overdue and Completed filters, search and summary counts.
 - [ ] Add backup/export and restore/import.
 - [ ] Verify restart persistence and platform behavior on Android and Windows.
 
