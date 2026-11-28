@@ -6,7 +6,7 @@ An offline-first productivity workspace for Android and Windows.
 
 ## Project status
 
-The initial Flutter host and shared WebView UI scaffold are committed. The first task-manager flow is now implemented: create, edit, complete, reopen, delete, search, filters, priority and due dates. Dart stores tasks locally in a versioned JSON file in the application-support directory.
+The initial Flutter host and shared WebView UI scaffold are committed. The first task-manager flow is now implemented: create, edit, complete, reopen, delete, search, filters (All, To do, Today, Upcoming, Overdue and Completed), priority and due dates. Repository writes are serialized to prevent concurrent requests from losing updates. Dart stores tasks locally in a versioned JSON file in the application-support directory.
 
 This JSON store is an initial persistence implementation. SQLite migrations, categories, backup/restore, Android/Windows runner generation and real device/desktop verification are still pending. Quiz, app lock and focus utilities are planned, not implemented.
 
