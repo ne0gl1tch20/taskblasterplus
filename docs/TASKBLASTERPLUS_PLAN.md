@@ -462,13 +462,15 @@ Milestones are ordered by dependency. Do not start broad feature work before the
 
 ### Milestone 0 — Repository and architecture foundation
 
-- [ ] Establish Flutter Android and Windows host projects.
-- [ ] Add bundled HTML/CSS/JavaScript assets.
-- [ ] Integrate Android WebView and Windows WebView2.
-- [ ] Define and implement a versioned JavaScript-to-Dart bridge.
-- [ ] Prove the same HTML screen renders on both platforms.
-- [ ] Add basic CI Build and Validate workflows.
-- [ ] Document local development and build commands.
+- [ ] Establish and commit generated Flutter Android and Windows host projects.
+- [x] Add bundled HTML/CSS/JavaScript assets.
+- [x] Add the Android WebView and Windows WebView2 host integration code.
+- [x] Define a versioned JavaScript-to-Dart bridge with request validation and a ping method.
+- [ ] Prove the same HTML screen renders and completes a bridge round-trip on physical Android and Windows.
+- [ ] Run and pass the Build and Validate workflows on both platforms.
+- [ ] Complete local development and build documentation.
+
+**Current implementation:** Flutter package configuration, the shared HTML landing screen, platform-specific WebView host code, bridge protocol tests and initial CI workflows have been committed. Native runner generation and actual Android/Windows builds remain unverified.
 
 **Exit criteria:** one shared HTML screen runs on Android and Windows, can call a Dart method and display a Dart response, and both debug builds pass CI.
 
@@ -570,4 +572,4 @@ A feature is complete only when:
 
 ---
 
-**Current status:** Planning only. No feature should be described as implemented until the code and acceptance checks exist.
+**Current status:** Milestone 0 is in progress. The first host/UI/bridge scaffold and CI workflow definitions are committed; native runner generation, CI results and on-device/desktop bridge round-trip checks are still pending. Do not describe later modules as implemented until their code and acceptance checks exist.
