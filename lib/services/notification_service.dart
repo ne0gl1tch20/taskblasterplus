@@ -56,7 +56,7 @@ class AppNotificationService {
     await initialize();
     final android = _plugin.resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>();
     if (android == null) {
-      return {'notificationsAllowed': true, 'exactAlarmsAllowed': null, 'platform': defaultTargetPlatform.name};
+      return {'notificationsAllowed': null, 'exactAlarmsAllowed': null, 'platform': defaultTargetPlatform.name};
     }
     return {
       'notificationsAllowed': await android.areNotificationsEnabled() ?? false,
