@@ -499,7 +499,63 @@ class TaskRepository {
       'schemaVersion': 1,
       'exportedAt': DateTime.now().toUtc().toIso8601String(),
       'tasks': taskRows.map((row) => _taskFromRow(row).toJson()).toList(),
+      'categories': await listCategories(),
       'documents': documents,
+    };
+  }
+
+
+  Future<Map<String, Object?>> previewWorkspaceImport(Object? value) async {
+    if (value is! Map<String, dynamic> || value['schemaVersion'] != 1 ||
+        value['tasks'] is! List || value['documents'] is! Map) {
+      throw const FormatException('Backup must use TaskBlasterPlus schema version 1.');
+    }
+    final importedTasks = <Task>[];
+    final ids = <String>{};
+    for (final item in value['tasks'] as List) {
+      if (item is! Map<String, dynamic>) throw const FormatException('Backup contains an invalid task record.');
+      final task = Task.fromJson(item);
+      if (!ids.add(task.id)) throw const FormatException('Backup contains duplicate task IDs.');
+      importedTasks.add(task);
+    }
+    final importedDocuments = <String, Object?>{};
+    for (final entry in (value['documents'] as Map).entries) {
+      if (entry.key is! String) throw const FormatException('Backup contains an invalid document key.');
+      final key = entry.key as String;
+      _validateDocumentKey(key);
+      if (key.startsWith('app_lock.')) throw const FormatException('Backups must not contain app-lock credentials.');
+      importedDocuments[key] = entry.value;
+    }
+    final importedCategories = <String>{'General'};
+    final rawCategories = value['categories'];
+    if (rawCategories != null) {
+      if (rawCategories is! List || rawCategories.length > 100 || rawCategories.any((item) => item is! String)) {
+        throw const FormatException('Backup categories are invalid.');
+      }
+      for (final item in rawCategories.cast<String>()) {
+        _validateCategory(item);
+        importedCategories.add(item.trim());
+      }
+    }
+    for (final task in importedTasks) importedCategories.add(task.category);
+    final currentTasks = await getAll();
+    final currentDocuments = await listDocuments();
+    final currentCategories = await listCategories();
+    final beforeTasks = {for (final task in currentTasks) task.id: task.toJson()};
+    final afterTasks = {for (final task in importedTasks) task.id: task.toJson()};
+    var changedTasks = 0;
+    for (final entry in afterTasks.entries) {
+      if (beforeTasks.containsKey(entry.key) && jsonEncode(beforeTasks[entry.key]) != jsonEncode(entry.value)) changedTasks++;
+    }
+    final addedTasks = afterTasks.keys.where((key) => !beforeTasks.containsKey(key)).length;
+    final removedTasks = beforeTasks.keys.where((key) => !afterTasks.containsKey(key)).length;
+    final changedDocs = importedDocuments.keys.where((key) => currentDocuments.containsKey(key) && jsonEncode(currentDocuments[key]) != jsonEncode(importedDocuments[key])).length;
+    final addedDocs = importedDocuments.keys.where((key) => !currentDocuments.containsKey(key)).length;
+    final removedDocs = currentDocuments.keys.where((key) => !importedDocuments.containsKey(key)).length;
+    return {
+      'tasks': {'current': currentTasks.length, 'incoming': importedTasks.length, 'added': addedTasks, 'changed': changedTasks, 'removed': removedTasks, 'unchanged': importedTasks.length - addedTasks - changedTasks},
+      'documents': {'current': currentDocuments.length, 'incoming': importedDocuments.length, 'added': addedDocs, 'changed': changedDocs, 'removed': removedDocs, 'unchanged': importedDocuments.length - addedDocs - changedDocs},
+      'categories': {'current': currentCategories.length, 'incoming': importedCategories.length, 'added': importedCategories.difference(currentCategories.toSet()).length, 'removed': currentCategories.where((name) => !importedCategories.contains(name)).length},
     };
   }
 
@@ -529,6 +585,18 @@ class TaskRepository {
         }
         importedDocuments[key] = jsonEncode(entry.value);
       }
+      final importedCategories = <String>{'General'};
+      final rawCategories = value['categories'];
+      if (rawCategories != null) {
+        if (rawCategories is! List || rawCategories.length > 100 || rawCategories.any((item) => item is! String)) {
+          throw const FormatException('Backup categories are invalid.');
+        }
+        for (final item in rawCategories.cast<String>()) {
+          _validateCategory(item);
+          importedCategories.add(item.trim());
+        }
+      }
+      for (final task in importedTasks) importedCategories.add(task.category);
       await _database.transaction((transaction) async {
         final currentTasks = await transaction.query('tasks');
         final currentDocuments = await transaction.query('app_documents');
@@ -536,6 +604,7 @@ class TaskRepository {
           'schemaVersion': 1,
           'exportedAt': DateTime.now().toUtc().toIso8601String(),
           'tasks': currentTasks.map((row) => _taskFromRow(row).toJson()).toList(),
+          'categories': (await transaction.query('categories', columns: ['name'])).map((row) => row['name']).toList(),
           'documents': {
             for (final row in currentDocuments)
               if (!(row['key'] as String).startsWith('app_lock.'))
@@ -549,6 +618,10 @@ class TaskRepository {
         );
         await transaction.delete('tasks');
         await transaction.delete('app_documents');
+        await transaction.delete('categories');
+        for (final name in importedCategories) {
+          await transaction.insert('categories', {'name': name, 'created_at': DateTime.now().toUtc().toIso8601String()});
+        }
         for (final task in importedTasks) {
           await transaction.insert('tasks', _rowFromTask(task));
         }
