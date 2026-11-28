@@ -93,7 +93,10 @@ class _AppHostState extends State<AppHost> {
     }
     final saltText = await _secureStorage.read(key: 'taskblasterplus.pin.salt');
     final verifierText = await _secureStorage.read(key: 'taskblasterplus.pin.verifier');
-    if (saltText == null || verifierText == null) return true;
+    if (saltText == null && verifierText == null) return true;
+    if (saltText == null || verifierText == null) {
+      throw const _BridgeFailure('LOCK_CORRUPT', 'Secure app-lock data is incomplete. The workspace remains locked.');
+    }
     final expected = base64Decode(verifierText);
     final actual = _derivePinVerifier(pin, base64Decode(saltText));
     var difference = expected.length ^ actual.length;
