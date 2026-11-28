@@ -354,6 +354,7 @@ class _AppHostState extends State<AppHost> {
             priority: priorityFrom(request.params['priority']),
             dueAt: dueDateFrom(request.params),
             tags: tagsFrom(request.params['tags']),
+            category: request.params['category'] is String ? request.params['category'] as String : 'General',
           );
           result = {'task': updatedTask.toJson()};
           break;
