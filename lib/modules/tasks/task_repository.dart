@@ -50,7 +50,7 @@ class TaskRepository {
     final database = await factory.openDatabase(
       path,
       options: OpenDatabaseOptions(
-        version: 1,
+        version: 2,
         onCreate: (db, version) async {
           await db.execute('''
             CREATE TABLE tasks (
@@ -68,11 +68,29 @@ class TaskRepository {
             'CREATE INDEX tasks_due_status_idx ON tasks(is_completed, due_at)',
           );
           await db.execute('''
+            CREATE TABLE app_documents (
+              key TEXT PRIMARY KEY NOT NULL,
+              value TEXT NOT NULL,
+              updated_at TEXT NOT NULL
+            )
+          ''');
+          await db.execute('''
             CREATE TABLE app_meta (
               key TEXT PRIMARY KEY NOT NULL,
               value TEXT NOT NULL
             )
           ''');
+        },
+        onUpgrade: (db, oldVersion, newVersion) async {
+          if (oldVersion < 2) {
+            await db.execute('''
+              CREATE TABLE app_documents (
+                key TEXT PRIMARY KEY NOT NULL,
+                value TEXT NOT NULL,
+                updated_at TEXT NOT NULL
+              )
+            ''');
+          }
         },
       ),
     );
@@ -255,6 +273,151 @@ class TaskRepository {
       final count = await _database.delete('tasks', where: 'id = ?', whereArgs: [id]);
       if (count == 0) throw StateError('Task not found.');
     });
+  }
+
+
+  Future<Object?> getDocument(String key) async {
+    _validateDocumentKey(key);
+    await _writeQueue;
+    final rows = await _database.query(
+      'app_documents',
+      columns: ['value'],
+      where: 'key = ?',
+      whereArgs: [key],
+      limit: 1,
+    );
+    if (rows.isEmpty) return null;
+    return jsonDecode(rows.single['value'] as String);
+  }
+
+  Future<Map<String, Object?>> listDocuments({String? prefix}) async {
+    await _writeQueue;
+    final rows = await _database.query(
+      'app_documents',
+      where: prefix == null ? null : 'key LIKE ?',
+      whereArgs: prefix == null ? null : ['$prefix%'],
+      orderBy: 'key ASC',
+    );
+    return {
+      for (final row in rows)
+        row['key'] as String: jsonDecode(row['value'] as String),
+    };
+  }
+
+  Future<void> putDocument(String key, Object value) {
+    return _serialize(() async {
+      _validateDocumentKey(key);
+      if (key.startsWith('app_lock.')) {
+        throw ArgumentError('Protected app-lock values cannot be stored in workspace documents.');
+      }
+      final encoded = jsonEncode(value);
+      if (encoded.length > 2 * 1024 * 1024) {
+        throw ArgumentError('Saved module data cannot exceed 2 MB per item.');
+      }
+      await _database.insert(
+        'app_documents',
+        {
+          'key': key,
+          'value': encoded,
+          'updated_at': DateTime.now().toUtc().toIso8601String(),
+        },
+        conflictAlgorithm: ConflictAlgorithm.replace,
+      );
+    });
+  }
+
+  Future<void> deleteDocument(String key) {
+    return _serialize(() async {
+      _validateDocumentKey(key);
+      await _database.delete('app_documents', where: 'key = ?', whereArgs: [key]);
+    });
+  }
+
+  Future<Map<String, Object?>> exportWorkspace() async {
+    await _writeQueue;
+    final taskRows = await _database.query('tasks', orderBy: 'created_at ASC');
+    final documents = await listDocuments();
+    documents.removeWhere((key, value) => key.startsWith('app_lock.'));
+    return {
+      'schemaVersion': 1,
+      'exportedAt': DateTime.now().toUtc().toIso8601String(),
+      'tasks': taskRows.map((row) => _taskFromRow(row).toJson()).toList(),
+      'documents': documents,
+    };
+  }
+
+  Future<void> importWorkspace(Object? value) {
+    return _serialize(() async {
+      if (value is! Map<String, dynamic> || value['schemaVersion'] != 1 ||
+          value['tasks'] is! List || value['documents'] is! Map) {
+        throw const FormatException('Backup must use TaskBlasterPlus schema version 1.');
+      }
+      final importedTasks = <Task>[];
+      final ids = <String>{};
+      for (final item in value['tasks'] as List) {
+        if (item is! Map<String, dynamic>) {
+          throw const FormatException('Backup contains an invalid task record.');
+        }
+        final task = Task.fromJson(item);
+        if (!ids.add(task.id)) throw const FormatException('Backup contains duplicate task IDs.');
+        importedTasks.add(task);
+      }
+      final importedDocuments = <String, String>{};
+      for (final entry in (value['documents'] as Map).entries) {
+        if (entry.key is! String) throw const FormatException('Backup contains an invalid document key.');
+        final key = entry.key as String;
+        _validateDocumentKey(key);
+        if (key.startsWith('app_lock.')) {
+          throw const FormatException('Backups must not contain app-lock credentials.');
+        }
+        importedDocuments[key] = jsonEncode(entry.value);
+      }
+      await _database.transaction((transaction) async {
+        await transaction.delete('tasks');
+        await transaction.delete('app_documents');
+        for (final task in importedTasks) {
+          await transaction.insert('tasks', _rowFromTask(task));
+        }
+        for (final entry in importedDocuments.entries) {
+          await transaction.insert('app_documents', {
+            'key': entry.key,
+            'value': entry.value,
+            'updated_at': DateTime.now().toUtc().toIso8601String(),
+          });
+        }
+      });
+    });
+  }
+
+  static void _validateDocumentKey(String key) {
+    if (key.trim().isEmpty || key.length > 120 ||
+        !RegExp(r'^[a-zA-Z0-9._-]+
+
+  static Map<String, Object?> _rowFromTask(Task task) => {
+        'id': task.id,
+        'title': task.title,
+        'notes': task.notes,
+        'priority': task.priority.name,
+        'created_at': task.createdAt.toUtc().toIso8601String(),
+        'updated_at': task.updatedAt.toUtc().toIso8601String(),
+        'due_at': task.dueAt?.toUtc().toIso8601String(),
+        'is_completed': task.isCompleted ? 1 : 0,
+      };
+
+  static Task _taskFromRow(Map<String, Object?> row) => Task.fromJson({
+        'id': row['id'],
+        'title': row['title'],
+        'notes': row['notes'],
+        'priority': row['priority'],
+        'createdAt': row['created_at'],
+        'updatedAt': row['updated_at'],
+        'dueAt': row['due_at'],
+        'isCompleted': row['is_completed'] == 1,
+      });
+}
+).hasMatch(key)) {
+      throw ArgumentError('Module data key is invalid.');
+    }
   }
 
   Future<void> close() => _database.close();
