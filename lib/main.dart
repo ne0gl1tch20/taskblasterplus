@@ -323,6 +323,10 @@ class _AppHostState extends State<AppHost> {
         case 'workspace.export':
           result = await repository.exportWorkspace();
           break;
+        case 'workspace.rollback':
+          await repository.rollbackWorkspace();
+          result = {'rolledBack': true};
+          break;
         case 'workspace.import':
           if (!request.params.containsKey('backup')) throw const FormatException('Missing backup data.');
           await repository.importWorkspace(request.params['backup']);
