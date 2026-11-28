@@ -9,6 +9,7 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
+  path_provider: ^2.1.5
   webview_flutter: ^4.13.0
   webview_flutter_windows: ^1.3.2
 
