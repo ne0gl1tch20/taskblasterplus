@@ -34,6 +34,9 @@ class AppNotificationService {
   }
 
   Future<Map<String, Object?>> requestPermissions() async {
+    if (defaultTargetPlatform == TargetPlatform.windows && !MsixUtils.hasPackageIdentity()) {
+      throw StateError('Install the signed Windows MSIX package to enable scheduled notifications. The ZIP debug build has no package identity.');
+    }
     await initialize();
     var notificationsAllowed = true;
     var exactAllowed = false;
@@ -56,6 +59,14 @@ class AppNotificationService {
   }
 
   Future<Map<String, Object?>> status() async {
+    if (defaultTargetPlatform == TargetPlatform.windows && !MsixUtils.hasPackageIdentity()) {
+      return {
+        'notificationsAllowed': false,
+        'windowsPackaged': false,
+        'exactAlarmsAllowed': null,
+        'platform': defaultTargetPlatform.name,
+      };
+    }
     await initialize();
     final android = _plugin.resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>();
     if (android == null) {
@@ -75,6 +86,9 @@ class AppNotificationService {
   }
 
   Future<void> scheduleAlarms(List<Map<String, dynamic>> alarms, {bool requestPermission = false}) async {
+    if (defaultTargetPlatform == TargetPlatform.windows && !MsixUtils.hasPackageIdentity()) {
+      throw StateError('Install the signed Windows MSIX package to enable scheduled notifications. The ZIP debug build has no package identity.');
+    }
     await initialize();
     var notificationsAllowed = true;
     var exactAllowed = false;
@@ -101,6 +115,7 @@ class AppNotificationService {
   }
 
   Future<void> cancelAlarm(String alarmId) async {
+    if (defaultTargetPlatform == TargetPlatform.windows && !MsixUtils.hasPackageIdentity()) return;
     await initialize();
     for (var offset = 0; offset < 15; offset++) {
       final date = DateTime.now().add(Duration(days: offset));
@@ -144,6 +159,7 @@ class AppNotificationService {
   }
 
   Future<void> cancelTimer(String id) async {
+    if (defaultTargetPlatform == TargetPlatform.windows && !MsixUtils.hasPackageIdentity()) return;
     await initialize();
     await _plugin.cancel(id: idFor('timer:$id'));
   }
