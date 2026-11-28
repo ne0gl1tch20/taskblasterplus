@@ -18,7 +18,7 @@ permissions = [
 for permission in permissions:
     tag = f'<uses-permission android:name="{permission}" />'
     if permission not in xml:
-        xml = xml.replace("<application", f"    {tag}\\n    <application", 1)
+        xml = xml.replace("<application", f"    {tag}\n    <application", 1)
 
 receivers = """
         <receiver
@@ -36,7 +36,7 @@ receivers = """
         </receiver>
 """
 if "ScheduledNotificationReceiver" not in xml:
-    xml = xml.replace("</application>", receivers + "\\n    </application>", 1)
+    xml = xml.replace("</application>", receivers + "\n    </application>", 1)
 manifest.write_text(xml, encoding="utf-8")
 
 gradle = android / "app" / "build.gradle.kts"
@@ -45,14 +45,14 @@ if not gradle.exists():
 if not gradle.exists():
     raise SystemExit("Flutter did not generate an Android app Gradle file")
 text = gradle.read_text(encoding="utf-8")
-text = re.sub(r"compileSdk\\s*(?:=\\s*)?flutter\\.compileSdkVersion", "compileSdk = 37" if gradle.suffix == ".kts" else "compileSdk 37", text)
+text = re.sub(r"compileSdk\s*(?:=\s*)?flutter\.compileSdkVersion", "compileSdk = 37" if gradle.suffix == ".kts" else "compileSdk 37", text)
 if "compileSdk = 37" not in text and "compileSdk 37" not in text:
     raise SystemExit("Could not set Android compileSdk to 37")
 
 def patch_block(source, header, insertion):
     start = source.find(header)
     if start < 0:
-        return source + "\\n" + insertion + "\\n"
+        return source + "\n" + insertion + "\n"
     brace = source.find("{", start)
     depth = 0
     end = -1
@@ -66,7 +66,7 @@ def patch_block(source, header, insertion):
                 break
     if end < 0:
         raise SystemExit(f"Unclosed Gradle block: {header}")
-    return source[:end] + "\\n" + insertion + "\\n" + source[end:]
+    return source[:end] + "\n" + insertion + "\n" + source[end:]
 
 if gradle.suffix == ".kts":
     if "multiDexEnabled = true" not in text:
