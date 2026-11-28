@@ -11,6 +11,7 @@ class TaskRepository {
 
   final File _file;
   Future<void> _writeQueue = Future<void>.value();
+  int _lastGeneratedIdMicros = 0;
 
   static Future<TaskRepository> openDefault() async {
     final directory = await getApplicationSupportDirectory();
@@ -87,8 +88,13 @@ class TaskRepository {
       }
 
       final now = DateTime.now().toUtc();
+      final currentMicros = now.microsecondsSinceEpoch;
+      final idMicros = currentMicros > _lastGeneratedIdMicros
+          ? currentMicros
+          : _lastGeneratedIdMicros + 1;
+      _lastGeneratedIdMicros = idMicros;
       final task = Task(
-        id: 'task-${now.microsecondsSinceEpoch}',
+        id: 'task-$idMicros',
         title: cleanTitle,
         notes: notes.trim(),
         priority: priority,
