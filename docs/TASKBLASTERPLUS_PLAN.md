@@ -486,14 +486,14 @@ Milestones are ordered by dependency. Do not start broad feature work before the
 ### Milestone 2 — Task manager
 
 - [ ] Replace the initial versioned JSON-file store with SQLite and schema migrations.
-- [x] Implement Dart task model, local repository and input validation (initial JSON-backed implementation).
+- [ ] Verify Dart task model, local repository and input validation (initial JSON-backed implementation).
 - [ ] Implement categories/tags, upcoming/overdue views and task history.
-- [x] Implement create, edit, complete, reopen and delete through the validated Dart bridge.
-- [x] Implement All, To do, Today and Completed filters, search and summary counts.
+- [ ] Verify create, edit, complete, reopen and delete through the validated Dart bridge.
+- [ ] Verify All, To do, Today and Completed filters, search and summary counts.
 - [ ] Add backup/export and restore/import.
 - [ ] Verify restart persistence and platform behavior on Android and Windows.
 
-**Current implementation:** tasks are stored locally in an application-support JSON file by Dart. This is a working persistence step, not the planned final SQLite database. The UI communicates through `tasks.list`, `tasks.create`, `tasks.update`, `tasks.complete` and `tasks.delete`. Automated repository tests cover creation, reload, validation, update, completion, deletion and corrupted-file rejection.
+**Current implementation:** tasks are stored locally in an application-support JSON file by Dart. This is a working persistence step, not the planned final SQLite database. The UI communicates through `tasks.list`, `tasks.create`, `tasks.update`, `tasks.complete` and `tasks.delete`. Repository tests have been added for creation, reload, validation, update, completion, deletion and corrupted-file rejection. They have not yet been executed by a successful CI run, so these checklist items remain open.
 
 **Exit criteria:** task workflows are fully functional offline and survive restarts on both platforms.
 
