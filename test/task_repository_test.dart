@@ -7,12 +7,13 @@ import 'package:taskblasterplus/modules/tasks/task_repository.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
 void main() {
+  setUpAll(sqfliteFfiInit);
+
   late Directory directory;
   late TaskRepository repository;
   late String databasePath;
 
   setUp(() async {
-    sqfliteFfiInit();
     directory = await Directory.systemTemp.createTemp('taskblasterplus-test-');
     databasePath = '${directory.path}/tasks.db';
     repository = await TaskRepository.openAt(
