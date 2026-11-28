@@ -96,11 +96,11 @@ class _AppHostState extends State<AppHost> {
     if (saltText == null || verifierText == null) return true;
     final expected = base64Decode(verifierText);
     final actual = _derivePinVerifier(pin, base64Decode(saltText));
-    var matches = expected.length == actual.length;
+    var difference = expected.length ^ actual.length;
     for (var i = 0; i < min(expected.length, actual.length); i++) {
-      matches = matches && expected[i] == actual[i];
+      difference |= expected[i] ^ actual[i];
     }
-    if (!matches) {
+    if (difference != 0) {
       _failedPinAttempts++;
       if (_failedPinAttempts >= 5) {
         _failedPinAttempts = 0;
