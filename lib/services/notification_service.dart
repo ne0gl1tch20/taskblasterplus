@@ -123,7 +123,7 @@ class AppNotificationService {
         ),
         windows: WindowsNotificationDetails(),
       ),
-      androidScheduleMode: AndroidScheduleMode.exactAllowWhileIdle,
+      androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
       payload: 'timer:$id',
     );
   }
@@ -144,10 +144,8 @@ class AppNotificationService {
     if (id is! String || id.isEmpty || time is! String || !RegExp(r'^([01]\\d|2[0-3]):[0-5]\\d$').hasMatch(time)) {
       throw const FormatException('Alarm data is invalid.');
     }
-    if (!enabled) {
-      await cancelAlarm(id);
-      return;
-    }
+    await cancelAlarm(id);
+    if (!enabled) return;
     if (!['once', 'daily', 'weekdays'].contains(repeat)) {
       throw const FormatException('Alarm repeat mode is invalid.');
     }
@@ -156,9 +154,11 @@ class AppNotificationService {
     final now = DateTime.now();
     final occurrences = <DateTime>[];
     if (repeat == 'once') {
-      var next = DateTime(now.year, now.month, now.day, parts[0], parts[1]);
-      if (!next.isAfter(now)) next = next.add(const Duration(days: 1));
-      occurrences.add(next);
+      final savedFireAt = alarm['fireAt'];
+      var next = savedFireAt is String ? DateTime.tryParse(savedFireAt) : null;
+      next ??= DateTime(now.year, now.month, now.day, parts[0], parts[1]);
+      if (savedFireAt == null && !next.isAfter(now)) next = next.add(const Duration(days: 1));
+      if (next.isAfter(now)) occurrences.add(next);
     } else {
       for (var dayOffset = 0; dayOffset < 14; dayOffset++) {
         final date = DateTime(now.year, now.month, now.day).add(Duration(days: dayOffset));
