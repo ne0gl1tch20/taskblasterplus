@@ -509,7 +509,7 @@ class TaskRepository {
     await _writeQueue;
     final taskRows = await _database.query('tasks', orderBy: 'created_at ASC');
     final documents = await listDocuments();
-    documents.removeWhere((key, value) => key.startsWith('app_lock.'));
+    documents.removeWhere((key, value) => key.startsWith('app_lock.') || key == 'workspace.rollback');
     final historyRows = await _database.query('task_history', orderBy: 'id ASC');
     return {
       'schemaVersion': 1,
@@ -546,6 +546,7 @@ class TaskRepository {
       final key = entry.key as String;
       _validateDocumentKey(key);
       if (key.startsWith('app_lock.')) throw const FormatException('Backups must not contain app-lock credentials.');
+      if (key == 'workspace.rollback') throw const FormatException('Backups must not contain internal rollback snapshots.');
       final encoded = jsonEncode(entry.value);
       if (encoded.length > 2 * 1024 * 1024) throw const FormatException('Backup contains a module record larger than 2 MB.');
       importedDocuments[key] = entry.value;
