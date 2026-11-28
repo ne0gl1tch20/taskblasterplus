@@ -196,7 +196,13 @@ class _AppHostState extends State<AppHost> {
         return parsed;
       }
 
-      final lockSalt = await _secureStorage.read(key: 'taskblasterplus.pin.salt');
+      String? lockSalt;
+      try {
+        lockSalt = await _secureStorage.read(key: 'taskblasterplus.pin.salt');
+      } on PlatformException {
+        if (method.startsWith('app.lock.')) rethrow;
+        lockSalt = null;
+      }
       if (lockSalt != null && !_unlocked && !['app.ping', 'app.lock.status', 'app.lock.unlock'].contains(method)) {
         throw const _BridgeFailure('LOCKED', 'Unlock TaskBlasterPlus to continue.');
       }
