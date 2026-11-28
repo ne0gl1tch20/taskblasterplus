@@ -98,7 +98,7 @@
 <input type="hidden" id="taskId">
 <div class="field"><label for="title">Task title</label><input id="title" maxlength="160" required placeholder="What needs to get done?"></div>
 <div class="field"><label for="notes">Notes <span>(optional)</span></label><textarea id="notes" maxlength="5000" placeholder="Add a little detail…"></textarea></div><div class="field"><label for="tags">Categories / tags <span>(comma separated, up to 10)</span></label><input id="tags" maxlength="260" placeholder="School, AP, Personal"></div>
-<div class="two"><div class="field"><label for="priority">Priority</label><select id="priority"><option value="normal">Normal</option><option value="high">High</option><option value="low">Low</option></select></div><div class="field"><label for="dueAt">Due date</label><input id="dueAt" type="date"></div></div>
+<div class="two"><div class="field"><label for="priority">Priority</label><select id="priority"><option value="normal">Normal</option><option value="high">High</option><option value="low">Low</option></select></div><div class="field"><label for="dueAt">Due date & time</label><input id="dueAt" type="datetime-local"></div></div>
 <div class="dialog-actions"><button class="secondary" type="button" id="cancelDialog">Cancel</button><button class="primary" type="submit">Save task</button></div></form></dialog>
 <script>
 (() => {
@@ -164,7 +164,7 @@
     if (!value) return '';
     const date = new Date(value);
     if (Number.isNaN(date.getTime())) return '';
-    return date.toLocaleDateString(undefined,{month:'short',day:'numeric'});
+    return date.toLocaleString(undefined,{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});
   }
 
   function escapeHtml(value) {
@@ -260,14 +260,14 @@
     $('#notes').value = task?.notes || '';
     $('#tags').value = (task?.tags || []).join(', ');
     $('#priority').value = task?.priority || 'normal';
-    $('#dueAt').value = task?.dueAt ? new Date(task.dueAt).toISOString().slice(0,10) : '';
+    if(task?.dueAt){const due=new Date(task.dueAt);$('#dueAt').value=new Date(due.getTime()-due.getTimezoneOffset()*60000).toISOString().slice(0,16);}else $('#dueAt').value='';
     dialog.showModal();
     $('#title').focus();
   }
 
   function dueDateValue() {
     const value = $('#dueAt').value;
-    return value ? new Date(value + 'T12:00:00').toISOString() : null;
+    return value ? new Date(value).toISOString() : null;
   }
 
 
