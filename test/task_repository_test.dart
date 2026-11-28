@@ -205,7 +205,9 @@ void main() {
     await repository.putDocument('settings.theme', 'dark');
     final backup = await repository.exportWorkspace();
     final taskRows = backup['tasks'] as List;
-    taskRows[0] = {...taskRows[0] as Map<String, dynamic>, 'title': 'From backup'};
+    final backupTask = Map<String, dynamic>.from(taskRows.single as Map);
+    backupTask['title'] = 'From backup';
+    taskRows[0] = backupTask;
     await repository.create(title: 'Only current');
     final preview = await repository.previewWorkspaceImport(backup);
     final taskDiff = preview['tasks'] as Map<String, Object?>;
@@ -225,7 +227,7 @@ void main() {
     expect((await repository.getAll()).single.category, 'School');
     await repository.rollbackWorkspace();
     expect(await repository.listCategories(), isNot(contains('School')));
-    expect((await repository.getAll()), isEmpty);
+    expect((await repository.getAll()).single.category, 'General');
   });
 
   test('rejects corrupted legacy JSON without deleting the source file', () async {
