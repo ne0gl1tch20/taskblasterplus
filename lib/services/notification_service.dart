@@ -125,8 +125,8 @@ class AppNotificationService {
           playSound: true,
           enableVibration: true,
           actions: [
-            AndroidNotificationAction('snooze', 'Snooze 5 min', showsUserInterface: true),
-            AndroidNotificationAction('dismiss', 'Dismiss'),
+            AndroidNotificationAction(id: 'snooze', title: 'Snooze 5 min', showsUserInterface: true),
+            AndroidNotificationAction(id: 'dismiss', title: 'Dismiss'),
           ],
         ),
         windows: WindowsNotificationDetails(actions: [
@@ -224,8 +224,8 @@ class AppNotificationService {
             playSound: true,
             enableVibration: true,
             actions: [
-              AndroidNotificationAction('snooze', 'Snooze 5 min', showsUserInterface: true),
-              AndroidNotificationAction('dismiss', 'Dismiss'),
+              AndroidNotificationAction(id: 'snooze', title: 'Snooze 5 min', showsUserInterface: true),
+              AndroidNotificationAction(id: 'dismiss', title: 'Dismiss'),
             ],
           ),
           windows: WindowsNotificationDetails(actions: [
