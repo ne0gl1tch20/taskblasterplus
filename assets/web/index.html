@@ -21,7 +21,7 @@
 <section class="stats" aria-label="Task summary"><div class="stat"><strong id="totalCount">0</strong><span>Total tasks</span></div><div class="stat"><strong id="openCount">0</strong><span>To do</span></div><div class="stat"><strong id="doneCount">0</strong><span>Completed</span></div></section>
 <div class="section-head"><h3>Your tasks</h3><button class="primary" id="addTask">＋ Add task</button></div>
 <div class="toolbar"><input class="search" id="search" type="search" placeholder="Search your tasks…" aria-label="Search tasks"></div>
-<nav class="filters" aria-label="Task filters"><button class="filter active" data-filter="all">All</button><button class="filter" data-filter="open">To do</button><button class="filter" data-filter="today">Today</button><button class="filter" data-filter="completed">Completed</button></nav>
+<nav class="filters" aria-label="Task filters"><button class="filter active" data-filter="all">All</button><button class="filter" data-filter="open">To do</button><button class="filter" data-filter="today">Today</button><button class="filter" data-filter="upcoming">Upcoming</button><button class="filter" data-filter="overdue">Overdue</button><button class="filter" data-filter="completed">Completed</button></nav>
 <section class="task-list" id="taskList" aria-live="polite"></section>
 <div class="bridge" id="bridgeStatus"><span class="dot"></span><span>Starting local storage…</span></div>
 </main>
@@ -92,13 +92,20 @@
 
   function render() {
     const query = $('#search').value.trim().toLowerCase();
-    const today = new Date().toLocaleDateString();
+    const startOfToday = new Date();
+    startOfToday.setHours(0, 0, 0, 0);
+    const startOfTomorrow = new Date(startOfToday);
+    startOfTomorrow.setDate(startOfTomorrow.getDate() + 1);
     const visible = tasks.filter(task => {
+      const due = task.dueAt ? new Date(task.dueAt) : null;
+      const dueDay = due ? new Date(due.getFullYear(), due.getMonth(), due.getDate()) : null;
       const matchesQuery = !query || (task.title + ' ' + task.notes).toLowerCase().includes(query);
       const matchesFilter = filter === 'all' ||
         (filter === 'open' && !task.isCompleted) ||
         (filter === 'completed' && task.isCompleted) ||
-        (filter === 'today' && !task.isCompleted && task.dueAt && new Date(task.dueAt).toLocaleDateString() === today);
+        (filter === 'today' && !task.isCompleted && dueDay?.getTime() === startOfToday.getTime()) ||
+        (filter === 'upcoming' && !task.isCompleted && dueDay && dueDay >= startOfTomorrow) ||
+        (filter === 'overdue' && !task.isCompleted && dueDay && dueDay < startOfToday);
       return matchesQuery && matchesFilter;
     });
 
