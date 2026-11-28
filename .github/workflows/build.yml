@@ -1,0 +1,55 @@
+name: Build
+
+on:
+  push:
+    branches: [master]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  android:
+    name: Build Android debug APK
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - name: Generate Android runner
+        run: flutter create --platforms=android --project-name taskblasterplus .
+      - name: Build APK
+        run: |
+          flutter pub get
+          flutter build apk --debug
+      - uses: actions/upload-artifact@v4
+        with:
+          name: taskblasterplus-android-debug
+          path: build/app/outputs/flutter-apk/app-debug.apk
+          retention-days: 7
+
+  windows:
+    name: Build Windows debug package
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - name: Generate Windows runner
+        run: flutter create --platforms=windows --project-name taskblasterplus .
+      - name: Build Windows
+        run: |
+          flutter pub get
+          flutter build windows --debug
+      - name: Package Windows output
+        shell: pwsh
+        run: Compress-Archive -Path build/windows/x64/runner/Debug/* -DestinationPath taskblasterplus-windows-debug.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: taskblasterplus-windows-debug
+          path: taskblasterplus-windows-debug.zip
+          retention-days: 7
