@@ -52,8 +52,8 @@ if not gradle.exists():
 if not gradle.exists():
     raise SystemExit("Flutter did not generate an Android app Gradle file")
 text = gradle.read_text(encoding="utf-8")
-text = re.sub(r"compileSdk\s*(?:=\s*)?flutter\.compileSdkVersion", "compileSdk = 37" if gradle.suffix == ".kts" else "compileSdk 37", text)
-if "compileSdk = 37" not in text and "compileSdk 37" not in text:
+text = re.sub(r"compileSdk\s*(?:=\s*)?flutter\.compileSdkVersion", "compileSdk = 36" if gradle.suffix == ".kts" else "compileSdk 36", text)
+if "compileSdk = 36" not in text and "compileSdk 36" not in text:
     raise SystemExit("Could not set Android compileSdk to 37")
 
 def patch_block(source, header, insertion):
