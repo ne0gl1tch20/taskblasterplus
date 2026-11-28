@@ -1,6 +1,6 @@
 # TaskBlasterPlus — Product and Implementation Plan
 
-**Status:** Planning  
+**Status:** Milestone 0 in progress  
 **Repository:** ne0gl1tch20/taskblasterplus  
 **Target platforms:** Android and Windows  
 **Architecture:** Flutter host + fully HTML/CSS/JavaScript UI + Dart application backend
