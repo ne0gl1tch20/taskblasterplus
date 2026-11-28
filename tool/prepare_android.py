@@ -13,6 +13,7 @@ permissions = [
     'android.permission.RECEIVE_BOOT_COMPLETED',
     'android.permission.SCHEDULE_EXACT_ALARM',
     'android.permission.USE_BIOMETRIC',
+    'android.permission.USE_FINGERPRINT',
     'android.permission.VIBRATE',
 ]
 for permission in permissions:
