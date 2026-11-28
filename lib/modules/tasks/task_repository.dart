@@ -345,6 +345,8 @@ class TaskRepository {
   Future<void> createCategory(String name) {
     return _serialize(() async {
       _validateCategory(name);
+      final existing = await _database.query('categories', where: 'name = ?', whereArgs: [name.trim()], limit: 1);
+      if (existing.isNotEmpty) throw ArgumentError('That category already exists.');
       await _database.insert('categories', {
         'name': name.trim(),
         'created_at': DateTime.now().toUtc().toIso8601String(),
@@ -355,6 +357,9 @@ class TaskRepository {
   Future<void> renameCategory(String oldName, String newName) {
     return _serialize(() async {
       _validateCategory(newName);
+      if (oldName.trim().toLowerCase() == newName.trim().toLowerCase()) {
+        throw ArgumentError('Choose a different category name.');
+      }
       if (oldName.toLowerCase() == 'general') {
         throw ArgumentError('The General category is reserved and cannot be renamed.');
       }
@@ -524,9 +529,11 @@ class TaskRepository {
       final key = entry.key as String;
       _validateDocumentKey(key);
       if (key.startsWith('app_lock.')) throw const FormatException('Backups must not contain app-lock credentials.');
+      final encoded = jsonEncode(entry.value);
+      if (encoded.length > 2 * 1024 * 1024) throw const FormatException('Backup contains a module record larger than 2 MB.');
       importedDocuments[key] = entry.value;
     }
-    final importedCategories = <String>{'General'};
+    final importedCategories = <String, String>{'general': 'General'};
     final rawCategories = value['categories'];
     if (rawCategories != null) {
       if (rawCategories is! List || rawCategories.length > 100 || rawCategories.any((item) => item is! String)) {
@@ -534,10 +541,10 @@ class TaskRepository {
       }
       for (final item in rawCategories.cast<String>()) {
         _validateCategory(item);
-        importedCategories.add(item.trim());
+        importedCategories.putIfAbsent(item.trim().toLowerCase(), () => item.trim());
       }
     }
-    for (final task in importedTasks) importedCategories.add(task.category);
+    for (final task in importedTasks) importedCategories.putIfAbsent(task.category.toLowerCase(), () => task.category);
     final currentTasks = await getAll();
     final currentDocuments = await listDocuments();
     final currentCategories = await listCategories();
@@ -583,7 +590,9 @@ class TaskRepository {
         if (key.startsWith('app_lock.')) {
           throw const FormatException('Backups must not contain app-lock credentials.');
         }
-        importedDocuments[key] = jsonEncode(entry.value);
+        final encoded = jsonEncode(entry.value);
+        if (encoded.length > 2 * 1024 * 1024) throw const FormatException('Backup contains a module record larger than 2 MB.');
+        importedDocuments[key] = encoded;
       }
       final importedCategories = <String>{'General'};
       final rawCategories = value['categories'];
@@ -619,7 +628,7 @@ class TaskRepository {
         await transaction.delete('tasks');
         await transaction.delete('app_documents');
         await transaction.delete('categories');
-        for (final name in importedCategories) {
+        for (final name in importedCategories.values) {
           await transaction.insert('categories', {'name': name, 'created_at': DateTime.now().toUtc().toIso8601String()});
         }
         for (final task in importedTasks) {
