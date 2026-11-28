@@ -16,7 +16,7 @@ An offline-first productivity workspace for Android and Windows.
 
 ## Verification status
 
-Implementation is in progress. Automated validation and Android/Windows debug builds are running in GitHub Actions. Do not treat a module as release-ready until the workflow passes and platform-specific behavior is checked on real Android and Windows devices. The same HTML UI is shared between platforms.
+Implementation is in progress. Automated validation passed: Dart formatting, Flutter analysis, 16 automated tests and bundled HTML/JavaScript validation succeeded. Android and Windows debug builds are still running in GitHub Actions. Do not treat a module as release-ready until both builds pass and platform-specific behavior is checked on real Android and Windows devices. The same HTML UI is shared between platforms.
 
 ## Development
 
