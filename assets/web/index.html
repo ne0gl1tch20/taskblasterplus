@@ -333,7 +333,7 @@
       host.innerHTML=moduleHeader('Tools','Stopwatch, countdown and a local alarm list.')+
       '<div class="module-grid"><div class="module-card"><h3>Stopwatch</h3><div class="timer-face" id="stopwatchFace">00:00.00</div><div class="module-actions"><button class="primary" id="swStart">Start</button><button class="secondary" id="swLap">Lap</button><button class="secondary" id="swReset">Reset</button></div><ol id="laps" class="helper"></ol></div>'+
       '<div class="module-card"><h3>Countdown</h3><div class="timer-face" id="countdownFace">05:00</div><div class="module-form"><label>Minutes<input id="countdownMinutes" type="number" min="1" max="1440" value="5"></label></div><div class="module-actions"><button class="primary" id="cdStart">Start</button><button class="secondary" id="cdPause">Pause</button><button class="secondary" id="cdReset">Reset</button></div><p class="helper" id="countdownStatus">Ready.</p></div>'+
-      '<div class="module-card"><h3>Alarms</h3><p>Alarms are stored locally. Background delivery and guaranteed ringing are not enabled in this build yet.</p><form id="alarmForm" class="module-form"><label>Time<input id="alarmTime" type="time" required></label><label>Label<input id="alarmLabel" maxlength="80" placeholder="Wake up"></label><label><span>Repeat</span><select id="alarmRepeat"><option value="once">Once</option><option value="daily">Every day</option><option value="weekdays">Weekdays</option></select></label><button class="primary" type="submit">Add alarm</button></form><div id="alarmList" class="helper"></div></div></div>';
+      '<div class="module-card"><h3>Alarms</h3><p>Alarms are stored locally and checked while the app is open. They do not ring when the app is closed or suspended.</p><form id="alarmForm" class="module-form"><label>Time<input id="alarmTime" type="time" required></label><label>Label<input id="alarmLabel" maxlength="80" placeholder="Wake up"></label><label><span>Repeat</span><select id="alarmRepeat"><option value="once">Once</option><option value="daily">Every day</option><option value="weekdays">Weekdays</option></select></label><button class="primary" type="submit">Add alarm</button></form><div id="alarmList" class="helper"></div></div></div>';
         initTools();
     } else if (page === 'settings') {
       host.innerHTML=moduleHeader('Settings','Personalize your workspace and manage your data.')+
@@ -408,7 +408,23 @@
     const cdState=await getDoc('countdown.state').catch(()=>null);if(cdState){countdownRemaining=cdState.remaining||0;countdownDeadline=cdState.deadline?Number(cdState.deadline):null;if(countdownDeadline&&countdownDeadline>Date.now())countdownTick=setInterval(drawCd,250);else if(countdownDeadline){countdownRemaining=0;countdownDeadline=null;}}drawCd();loadAlarms();
     $('#alarmForm').onsubmit=async event=>{event.preventDefault();const list=await getDoc('alarms.list').catch(()=>[]);list.push({id:'alarm-'+Date.now(),time:$('#alarmTime').value,label:$('#alarmLabel').value,repeat:$('#alarmRepeat').value,enabled:true});await putDoc('alarms.list',list);event.target.reset();loadAlarms();};
   }
-  async function loadAlarms(){const host=$('#alarmList');if(!host)return;const alarms=await getDoc('alarms.list').catch(()=>[]);host.innerHTML=(alarms||[]).map(a=>'<div class="question-card"><b>'+escapeHtml(a.time)+'</b> · '+escapeHtml(a.label||'Alarm')+' <span class="helper">('+escapeHtml(a.repeat)+')</span> <button class="mini" data-remove-alarm="'+escapeHtml(a.id)+'">×</button></div>').join('')||'No alarms saved.';host.querySelectorAll('[data-remove-alarm]').forEach(b=>b.onclick=async()=>{const next=alarms.filter(a=>a.id!==b.dataset.removeAlarm);await putDoc('alarms.list',next);loadAlarms();});}
+  let alarmTick=null;
+  async function checkAlarms(){
+    const alarms=await getDoc('alarms.list').catch(()=>[]);
+    const now=new Date(), day=now.getDay(), today=now.toLocaleDateString();
+    let changed=false;
+    for(const alarm of alarms||[]){
+      if(!alarm.enabled||alarm.time!==now.toTimeString().slice(0,5)||alarm.lastFired===today)continue;
+      if(alarm.repeat==='weekdays'&&(day===0||day===6))continue;
+      alarm.lastFired=today;changed=true;
+      if(alarm.repeat==='once')alarm.enabled=false;
+      notify((alarm.label||'Alarm')+' · '+alarm.time);
+      if(navigator.vibrate)navigator.vibrate([250,120,250]);
+      alert((alarm.label||'Alarm')+'\\n'+alarm.time);
+    }
+    if(changed){await putDoc('alarms.list',alarms);loadAlarms();}
+  }
+  async function loadAlarms(){const host=$('#alarmList');if(!host)return;const alarms=await getDoc('alarms.list').catch(()=>[]);host.innerHTML=(alarms||[]).map(a=>'<div class="question-card"><b>'+escapeHtml(a.time)+'</b> · '+escapeHtml(a.label||'Alarm')+' <span class="helper">('+escapeHtml(a.repeat)+')</span> <button class="mini" data-remove-alarm="'+escapeHtml(a.id)+'">×</button></div>').join('')||'No alarms saved.';if(!alarmTick){checkAlarms();alarmTick=setInterval(checkAlarms,20000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkAlarms();});}host.querySelectorAll('[data-remove-alarm]').forEach(b=>b.onclick=async()=>{const next=alarms.filter(a=>a.id!==b.dataset.removeAlarm);await putDoc('alarms.list',next);loadAlarms();});}
 
   document.querySelectorAll('[data-page]').forEach(button => button.addEventListener('click',()=>setPage(button.dataset.page)));
   $('#addTask').addEventListener('click', () => openEditor(null));
