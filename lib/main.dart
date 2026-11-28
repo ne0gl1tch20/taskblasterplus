@@ -2,7 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:taskblasterplus/bridge/bridge_protocol.dart';
 import 'package:taskblasterplus/modules/tasks/task.dart';
