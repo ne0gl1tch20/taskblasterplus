@@ -4,6 +4,7 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:taskblasterplus/bridge/bridge_protocol.dart';
 import 'package:webview_flutter/webview_flutter.dart' as android_web;
 import 'package:webview_flutter_windows/webview_flutter_windows.dart' as windows_web;
 
@@ -77,18 +78,18 @@ class _AppHostState extends State<AppHost> {
   }
 
   Future<void> _handleMessage(String rawMessage) async {
-    Map<String, dynamic> request;
+    Map<String, dynamic> decoded;
     try {
-      final decoded = jsonDecode(rawMessage);
-      if (decoded is! Map<String, dynamic>) return;
-      request = decoded;
+      final value = jsonDecode(rawMessage);
+      if (value is! Map<String, dynamic>) return;
+      decoded = value;
     } on FormatException {
       return;
     }
-
-    final id = request['id'];
-    final method = request['method'];
-    if (id is! String || id.isEmpty || id.length > 80 || method is! String) return;
+    final request = BridgeRequest.tryParse(decoded);
+    if (request == null) return;
+    final id = request.id;
+    final method = request.method;
 
     Map<String, dynamic> response;
     switch (method) {
