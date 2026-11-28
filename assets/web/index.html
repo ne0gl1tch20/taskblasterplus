@@ -97,7 +97,7 @@
 <dialog id="taskDialog"><form class="dialog-body" id="taskForm"><div class="dialog-head"><h3 id="dialogTitle">New task</h3><button class="close" type="button" id="closeDialog" aria-label="Close">×</button></div>
 <input type="hidden" id="taskId">
 <div class="field"><label for="title">Task title</label><input id="title" maxlength="160" required placeholder="What needs to get done?"></div>
-<div class="field"><label for="notes">Notes <span>(optional)</span></label><textarea id="notes" maxlength="5000" placeholder="Add a little detail…"></textarea></div>
+<div class="field"><label for="notes">Notes <span>(optional)</span></label><textarea id="notes" maxlength="5000" placeholder="Add a little detail…"></textarea></div><div class="field"><label for="tags">Categories / tags <span>(comma separated, up to 10)</span></label><input id="tags" maxlength="260" placeholder="School, AP, Personal"></div>
 <div class="two"><div class="field"><label for="priority">Priority</label><select id="priority"><option value="normal">Normal</option><option value="high">High</option><option value="low">Low</option></select></div><div class="field"><label for="dueAt">Due date</label><input id="dueAt" type="date"></div></div>
 <div class="dialog-actions"><button class="secondary" type="button" id="cancelDialog">Cancel</button><button class="primary" type="submit">Save task</button></div></form></dialog>
 <script>
@@ -178,7 +178,7 @@
     const visible = tasks.filter(task => {
       const due = task.dueAt ? new Date(task.dueAt) : null;
       const dueDay = due ? new Date(due.getFullYear(), due.getMonth(), due.getDate()) : null;
-      const matchesQuery = !query || (task.title + ' ' + task.notes).toLowerCase().includes(query);
+      const matchesQuery = !query || (task.title + ' ' + task.notes + ' ' + (task.tags||[]).join(' ')).toLowerCase().includes(query);
       const matchesFilter = filter === 'all' ||
         (filter === 'open' && !task.isCompleted) ||
         (filter === 'completed' && task.isCompleted) ||
@@ -224,6 +224,7 @@
         (task.notes ? '<div class="task-notes">' + escapeHtml(task.notes) + '</div>' : '') +
         '<div class="meta"><span class="tag ' + (task.priority === 'high' ? 'high' : '') + '">' + priority + '</span>' +
         (due ? '<span class="tag">Due ' + escapeHtml(due) + '</span>' : '') +
+        (task.tags||[]).map(tag=>'<span class="tag">'+escapeHtml(tag)+'</span>').join('') +
         (task.isCompleted ? '<span class="tag">Done</span>' : '') + '</div></div>' +
         '<div class="task-actions"><button class="mini" data-action="edit" aria-label="Edit task" title="Edit">✎</button><button class="mini" data-action="delete" aria-label="Delete task" title="Delete">⌫</button></div></article>';
     }).join('');
@@ -255,6 +256,7 @@
     $('#dialogTitle').textContent = task ? 'Edit task' : 'New task';
     $('#title').value = task?.title || '';
     $('#notes').value = task?.notes || '';
+    $('#tags').value = (task?.tags || []).join(', ');
     $('#priority').value = task?.priority || 'normal';
     $('#dueAt').value = task?.dueAt ? new Date(task.dueAt).toISOString().slice(0,10) : '';
     dialog.showModal();
@@ -455,6 +457,7 @@
     const params = {
       title: $('#title').value,
       notes: $('#notes').value,
+      tags: $('#tags').value.split(',').map(tag=>tag.trim()).filter(Boolean).slice(0,10),
       priority: $('#priority').value,
       dueAt: dueDateValue()
     };
@@ -493,11 +496,13 @@
     notify(event.target.checked ? 'Task completed' : 'Task reopened');
   });
 
-  $('#themeToggle').addEventListener('click', () => {
+  $('#themeToggle').addEventListener('click', async () => {
     const dark = document.documentElement.dataset.theme !== 'dark';
     document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+    await putDoc('settings.theme',dark?'dark':'light').catch(()=>{});
   });
   $('#todayLabel').textContent = new Date().toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric'});
+  getDoc('settings.theme').then(theme=>{if(theme==='dark'||theme==='light')document.documentElement.dataset.theme=theme;}).catch(()=>{});
   refresh();
 })();
 </script>
