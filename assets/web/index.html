@@ -6,35 +6,43 @@
 <meta name="theme-color" content="#f7f2fa">
 <title>TaskBlasterPlus</title>
 <style>
-:root{color-scheme:light;--bg:#f7f2fa;--surface:#fff;--surface-high:#eee6f4;--ink:#1d1b20;--muted:#625b66;--primary:#6750a4;--on-primary:#fff;--outline:#79747e;--soft:#eaddff;--success:#386a20;--shadow:0 12px 32px #241a3212;font-family:Inter,Roboto,"Segoe UI",sans-serif}
-:root[data-theme="dark"]{color-scheme:dark;--bg:#141218;--surface:#211f26;--surface-high:#302d36;--ink:#e7e0e8;--muted:#c9c1cc;--primary:#d0bcff;--on-primary:#381e72;--outline:#938d99;--soft:#4a376b;--success:#b5d99c;--shadow:0 12px 32px #0005}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);min-height:100vh}button{font:inherit;cursor:pointer}button:focus-visible{outline:3px solid var(--primary);outline-offset:3px}.app{max-width:1080px;margin:auto;padding:24px clamp(16px,4vw,40px) 40px}.top{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:30px}.brand{display:flex;align-items:center;gap:12px}.logo{width:46px;height:46px;border-radius:16px;background:var(--soft);display:grid;place-items:center;color:var(--primary);font-size:25px}.eyebrow{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-weight:700}.brand h1{font-size:20px;margin:2px 0 0;letter-spacing:-.04em}.icon-btn{border:0;border-radius:50%;width:44px;height:44px;background:var(--surface-high);color:var(--ink);font-size:20px}.hero{border-radius:32px;padding:clamp(24px,5vw,42px);background:linear-gradient(135deg,var(--soft),var(--surface-high));position:relative;overflow:hidden;box-shadow:var(--shadow)}.hero:after{content:"✦";position:absolute;right:7%;top:4%;font-size:100px;opacity:.12;transform:rotate(12deg)}.hero h2{font-size:clamp(30px,5vw,48px);line-height:1.05;letter-spacing:-.055em;margin:8px 0 12px;max-width:600px}.hero p{color:var(--muted);max-width:520px;line-height:1.6;margin:0}.status{display:inline-flex;align-items:center;gap:8px;background:var(--surface);border-radius:999px;padding:8px 13px;font-size:12px;font-weight:700;color:var(--success)}.dot{width:8px;height:8px;border-radius:50%;background:currentColor}.section-head{display:flex;justify-content:space-between;align-items:center;margin:30px 2px 14px}.section-head h3{font-size:20px;letter-spacing:-.03em;margin:0}.muted{color:var(--muted);font-size:13px}.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.tile{background:var(--surface);border:1px solid color-mix(in srgb,var(--outline) 16%,transparent);border-radius:24px;padding:20px;min-height:142px;box-shadow:var(--shadow);transition:transform .18s ease,box-shadow .18s ease}.tile:hover{transform:translateY(-3px);box-shadow:0 16px 34px #241a321c}.tile-icon{width:42px;height:42px;border-radius:15px;display:grid;place-items:center;background:var(--surface-high);font-size:21px;margin-bottom:15px}.tile strong{display:block;font-size:16px}.tile small{display:block;color:var(--muted);margin-top:5px;line-height:1.4}.bridge{margin-top:18px;border-radius:18px;padding:14px 16px;background:var(--surface);display:flex;align-items:center;gap:10px;color:var(--muted);font-size:13px}.bridge .dot{color:var(--success)}.footer{margin-top:24px;text-align:center;color:var(--muted);font-size:12px}
-@media(max-width:680px){.app{padding-top:16px}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.tile{padding:16px;min-height:132px}.hero{border-radius:26px}.top{margin-bottom:22px}}
-@media(max-width:380px){.grid{grid-template-columns:1fr}.tile{min-height:unset}}
+:root{color-scheme:light;--bg:#f7f2fa;--surface:#fff;--surface2:#f0ebf4;--ink:#1d1b20;--muted:#625b66;--primary:#6750a4;--on-primary:#fff;--outline:#79747e;--soft:#eaddff;--success:#386a20;--danger:#b3261e;--shadow:0 10px 30px #241a3210;font-family:Inter,Roboto,"Segoe UI",sans-serif}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#141218;--surface:#211f26;--surface2:#302d36;--ink:#e7e0e8;--muted:#c9c1cc;--primary:#d0bcff;--on-primary:#381e72;--outline:#938d99;--soft:#4a376b;--success:#b5d99c;--danger:#ffb4ab;--shadow:0 10px 30px #0004}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);min-height:100vh}button,input,textarea,select{font:inherit}button{cursor:pointer}button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid var(--primary);outline-offset:2px}.app{max-width:1040px;margin:auto;padding:22px clamp(15px,4vw,38px) 40px}.top{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:24px}.brand{display:flex;align-items:center;gap:11px}.logo{width:43px;height:43px;border-radius:15px;background:var(--soft);display:grid;place-items:center;color:var(--primary);font-size:23px}.eyebrow{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-weight:750}.brand h1{font-size:19px;margin:2px 0 0;letter-spacing:-.04em}.icon-btn{border:0;border-radius:50%;width:44px;height:44px;background:var(--surface2);color:var(--ink);font-size:19px}.hero{border-radius:29px;padding:clamp(22px,4vw,34px);background:linear-gradient(130deg,var(--soft),var(--surface2));box-shadow:var(--shadow)}.hero-top{display:flex;justify-content:space-between;align-items:center;gap:12px}.pill{display:inline-flex;align-items:center;gap:7px;border-radius:999px;padding:7px 11px;background:var(--surface);font-size:11px;font-weight:750;color:var(--success)}.dot{width:7px;height:7px;border-radius:50%;background:currentColor}.hero h2{font-size:clamp(28px,5vw,42px);line-height:1.05;letter-spacing:-.055em;margin:16px 0 9px}.hero p{color:var(--muted);line-height:1.5;margin:0;max-width:560px}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:18px 0 25px}.stat{background:var(--surface);border:1px solid color-mix(in srgb,var(--outline) 14%,transparent);border-radius:19px;padding:15px}.stat strong{font-size:24px;letter-spacing:-.05em}.stat span{display:block;color:var(--muted);font-size:12px;margin-top:2px}.section-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:20px 1px 12px}.section-head h3{font-size:20px;letter-spacing:-.035em;margin:0}.primary{border:0;border-radius:999px;padding:12px 17px;background:var(--primary);color:var(--on-primary);font-weight:750;box-shadow:0 3px 9px #0001}.primary:active,.secondary:active,.icon-btn:active{transform:scale(.97)}.toolbar{display:flex;gap:10px;margin-bottom:13px}.search{flex:1;min-width:0;border:1px solid var(--outline);border-radius:15px;background:var(--surface);padding:12px 14px;color:var(--ink)}.filters{display:flex;gap:7px;overflow:auto;padding:2px 0 9px;scrollbar-width:thin}.filter{border:1px solid var(--outline);border-radius:999px;background:transparent;color:var(--ink);padding:8px 13px;white-space:nowrap;font-size:12px;font-weight:700}.filter.active{background:var(--soft);border-color:transparent;color:var(--ink)}.task-list{display:grid;gap:10px}.task{display:flex;align-items:flex-start;gap:12px;background:var(--surface);border:1px solid color-mix(in srgb,var(--outline) 16%,transparent);border-radius:19px;padding:15px;box-shadow:var(--shadow);animation:enter .2s ease both}.check{appearance:none;flex:0 0 23px;width:23px;height:23px;border:1.7px solid var(--outline);border-radius:8px;margin:1px 0 0;display:grid;place-items:center;cursor:pointer}.check:checked{background:var(--primary);border-color:var(--primary)}.check:checked:after{content:"✓";color:var(--on-primary);font-weight:900}.task-main{flex:1;min-width:0}.task-title{font-size:15px;font-weight:750;overflow-wrap:anywhere}.task.completed .task-title{text-decoration:line-through;color:var(--muted)}.task-notes{font-size:12px;color:var(--muted);margin-top:5px;white-space:pre-wrap;overflow-wrap:anywhere}.meta{display:flex;align-items:center;flex-wrap:wrap;gap:7px;margin-top:9px}.tag{border-radius:999px;background:var(--surface2);padding:4px 8px;font-size:10px;color:var(--muted);font-weight:750}.tag.high{color:var(--danger)}.task-actions{display:flex;gap:4px}.mini{border:0;background:transparent;color:var(--muted);width:34px;height:34px;border-radius:50%;font-size:16px}.mini:hover{background:var(--surface2);color:var(--ink)}.empty{padding:34px 18px;text-align:center;background:var(--surface);border-radius:22px;border:1px dashed var(--outline)}.empty .symbol{font-size:32px}.empty strong{display:block;margin:8px 0 4px}.empty p{color:var(--muted);font-size:13px;margin:0}.bridge{margin-top:17px;color:var(--muted);font-size:11px;display:flex;align-items:center;gap:8px}.bridge .dot{color:var(--success)}.toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,20px);opacity:0;pointer-events:none;background:#302d36;color:#fff;border-radius:999px;padding:12px 17px;font-size:13px;box-shadow:var(--shadow);transition:.2s;max-width:calc(100vw - 30px);z-index:10}.toast.show{opacity:1;transform:translate(-50%,0)}dialog{border:0;padding:0;border-radius:26px;width:min(500px,calc(100vw - 28px));background:var(--surface);color:var(--ink);box-shadow:0 25px 80px #0005}dialog::backdrop{background:#17131d88;backdrop-filter:blur(3px)}.dialog-body{padding:22px}.dialog-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}.dialog-head h3{font-size:21px;margin:0}.close{border:0;background:var(--surface2);color:var(--ink);border-radius:50%;width:36px;height:36px;font-size:19px}.field{display:grid;gap:7px;margin:13px 0}.field label{font-size:12px;color:var(--muted);font-weight:750}.field input,.field textarea,.field select{width:100%;border:1px solid var(--outline);border-radius:13px;background:var(--surface);color:var(--ink);padding:12px}.field textarea{min-height:90px;resize:vertical}.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}.dialog-actions{display:flex;justify-content:flex-end;gap:9px;margin-top:20px}.secondary{border:1px solid var(--outline);border-radius:999px;padding:11px 16px;background:transparent;color:var(--ink);font-weight:700}
+@keyframes enter{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@media(max-width:560px){.app{padding-top:14px}.stats{gap:7px}.stat{padding:12px}.stat strong{font-size:21px}.task{padding:13px}.hero{border-radius:24px}.two{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
 </style>
 </head>
 <body>
 <main class="app">
 <header class="top"><div class="brand"><div class="logo" aria-hidden="true">✦</div><div><div class="eyebrow">Your everyday workspace</div><h1>TaskBlasterPlus</h1></div></div><button class="icon-btn" id="themeToggle" aria-label="Toggle dark mode" title="Toggle theme">◐</button></header>
-<section class="hero"><span class="status"><span class="dot"></span> Your space, your pace</span><h2>Make room for what matters.</h2><p>A calmer place to plan your day, study smarter and stay focused. Your workspace is ready to grow with you.</p></section>
-<div class="section-head"><h3>Your workspace</h3><span class="muted">Milestone 0 · Foundation</span></div>
-<section class="grid" aria-label="App modules">
-<article class="tile"><div class="tile-icon">✓</div><strong>Tasks</strong><small>Plan your day and keep track of what matters.</small></article>
-<article class="tile"><div class="tile-icon">✎</div><strong>Quiz studio</strong><small>Turn your reviewer into a practice quiz.</small></article>
-<article class="tile"><div class="tile-icon">◷</div><strong>Focus</strong><small>Build a rhythm with focused work sessions.</small></article>
-<article class="tile"><div class="tile-icon">⏱</div><strong>Stopwatch</strong><small>Track time and save your laps.</small></article>
-<article class="tile"><div class="tile-icon">◴</div><strong>Timer</strong><small>Set a countdown for anything.</small></article>
-<article class="tile"><div class="tile-icon">♧</div><strong>Alarms</strong><small>Keep important moments on schedule.</small></article>
-</section>
-<div class="bridge" id="bridgeStatus"><span class="dot"></span><span>Connecting to the Dart app backend…</span></div>
-<div class="footer">Offline-first by design · Built for Android and Windows</div>
+<section class="hero"><div class="hero-top"><span class="pill"><span class="dot"></span><span id="connection">Connecting to your workspace</span></span><span class="eyebrow" id="todayLabel"></span></div><h2>Make room for what matters.</h2><p>A clear view of your priorities. Add a task, make progress and keep your day moving.</p></section>
+<section class="stats" aria-label="Task summary"><div class="stat"><strong id="totalCount">0</strong><span>Total tasks</span></div><div class="stat"><strong id="openCount">0</strong><span>To do</span></div><div class="stat"><strong id="doneCount">0</strong><span>Completed</span></div></section>
+<div class="section-head"><h3>Your tasks</h3><button class="primary" id="addTask">＋ Add task</button></div>
+<div class="toolbar"><input class="search" id="search" type="search" placeholder="Search your tasks…" aria-label="Search tasks"></div>
+<nav class="filters" aria-label="Task filters"><button class="filter active" data-filter="all">All</button><button class="filter" data-filter="open">To do</button><button class="filter" data-filter="today">Today</button><button class="filter" data-filter="completed">Completed</button></nav>
+<section class="task-list" id="taskList" aria-live="polite"></section>
+<div class="bridge" id="bridgeStatus"><span class="dot"></span><span>Starting local storage…</span></div>
 </main>
+<div class="toast" id="toast" role="status"></div>
+<dialog id="taskDialog"><form class="dialog-body" id="taskForm"><div class="dialog-head"><h3 id="dialogTitle">New task</h3><button class="close" type="button" id="closeDialog" aria-label="Close">×</button></div>
+<input type="hidden" id="taskId">
+<div class="field"><label for="title">Task title</label><input id="title" maxlength="160" required placeholder="What needs to get done?"></div>
+<div class="field"><label for="notes">Notes <span>(optional)</span></label><textarea id="notes" maxlength="5000" placeholder="Add a little detail…"></textarea></div>
+<div class="two"><div class="field"><label for="priority">Priority</label><select id="priority"><option value="normal">Normal</option><option value="high">High</option><option value="low">Low</option></select></div><div class="field"><label for="dueAt">Due date</label><input id="dueAt" type="date"></div></div>
+<div class="dialog-actions"><button class="secondary" type="button" id="cancelDialog">Cancel</button><button class="primary" type="submit">Save task</button></div></form></dialog>
 <script>
 (() => {
-  const status = document.querySelector('#bridgeStatus span:last-child');
+  const $ = (selector) => document.querySelector(selector);
+  const taskList = $('#taskList');
+  const dialog = $('#taskDialog');
   const pending = new Map();
   let sequence = 0;
+  let tasks = [];
+  let filter = 'all';
+  let toastTimer;
+
   window.TaskBlasterBridgeReceive = (raw) => {
     let message;
     try { message = typeof raw === 'string' ? JSON.parse(raw) : raw; } catch { return; }
@@ -43,23 +51,174 @@
     pending.delete(message.id);
     resolve(message);
   };
+
   function send(method, params = {}) {
     const id = 'ui-' + (++sequence);
     return new Promise((resolve) => {
-      pending.set(id, resolve);
-      const payload = JSON.stringify({ id, method, params, protocolVersion: 1 });
-      if (window.TaskBlasterBridge?.postMessage) window.TaskBlasterBridge.postMessage(payload);
-      else if (window.chrome?.webview?.postMessage) window.chrome.webview.postMessage(JSON.parse(payload));
-      else { pending.delete(id); resolve({ok:false,error:{message:'Native bridge unavailable'}}); }
+      const timeout = setTimeout(() => {
+        pending.delete(id);
+        resolve({ok:false,error:{message:'The app backend did not respond. Try again.'}});
+      }, 12000);
+      pending.set(id, (message) => { clearTimeout(timeout); resolve(message); });
+      const payload = JSON.stringify({id,method,params,protocolVersion:1});
+      try {
+        if (window.TaskBlasterBridge?.postMessage) window.TaskBlasterBridge.postMessage(payload);
+        else if (window.chrome?.webview?.postMessage) window.chrome.webview.postMessage(JSON.parse(payload));
+        else { clearTimeout(timeout); pending.delete(id); resolve({ok:false,error:{message:'Native app bridge unavailable.'}}); }
+      } catch (error) {
+        clearTimeout(timeout); pending.delete(id);
+        resolve({ok:false,error:{message:String(error)}});
+      }
     });
   }
-  send('app.ping').then((reply) => {
-    status.textContent = reply?.ok ? 'Connected to Dart · ' + reply.result.platform : 'Backend connection unavailable';
+
+  function notify(message) {
+    $('#toast').textContent = message;
+    $('#toast').classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => $('#toast').classList.remove('show'), 2600);
+  }
+
+  function dateLabel(value) {
+    if (!value) return '';
+    const date = new Date(value);
+    if (Number.isNaN(date.getTime())) return '';
+    return date.toLocaleDateString(undefined,{month:'short',day:'numeric'});
+  }
+
+  function escapeHtml(value) {
+    return String(value).replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
+  }
+
+  function render() {
+    const query = $('#search').value.trim().toLowerCase();
+    const today = new Date().toLocaleDateString();
+    const visible = tasks.filter(task => {
+      const matchesQuery = !query || (task.title + ' ' + task.notes).toLowerCase().includes(query);
+      const matchesFilter = filter === 'all' ||
+        (filter === 'open' && !task.isCompleted) ||
+        (filter === 'completed' && task.isCompleted) ||
+        (filter === 'today' && !task.isCompleted && task.dueAt && new Date(task.dueAt).toLocaleDateString() === today);
+      return matchesQuery && matchesFilter;
+    });
+
+    $('#totalCount').textContent = tasks.length;
+    $('#openCount').textContent = tasks.filter(task => !task.isCompleted).length;
+    $('#doneCount').textContent = tasks.filter(task => task.isCompleted).length;
+    document.querySelectorAll('[data-filter]').forEach(button => button.classList.toggle('active',button.dataset.filter === filter));
+
+    if (!visible.length) {
+      const hasTasks = tasks.length > 0;
+      taskList.innerHTML = '<div class="empty"><div class="symbol">✧</div><strong>' +
+        (query || filter !== 'all' ? 'No matching tasks' : 'A fresh start') +
+        '</strong><p>' + (query || filter !== 'all' ? 'Try another search or filter.' : 'Add your first task and it will appear here.') + '</p></div>';
+      return;
+    }
+
+    taskList.innerHTML = visible.map(task => {
+      const priority = task.priority === 'normal' ? 'Normal' : task.priority[0].toUpperCase() + task.priority.slice(1);
+      const due = dateLabel(task.dueAt);
+      return '<article class="task ' + (task.isCompleted ? 'completed' : '') + '" data-id="' + escapeHtml(task.id) + '">' +
+        '<input class="check" type="checkbox" aria-label="Mark ' + escapeHtml(task.title) + ' complete" ' + (task.isCompleted ? 'checked' : '') + ' data-action="complete">' +
+        '<div class="task-main"><div class="task-title">' + escapeHtml(task.title) + '</div>' +
+        (task.notes ? '<div class="task-notes">' + escapeHtml(task.notes) + '</div>' : '') +
+        '<div class="meta"><span class="tag ' + (task.priority === 'high' ? 'high' : '') + '">' + priority + '</span>' +
+        (due ? '<span class="tag">Due ' + escapeHtml(due) + '</span>' : '') +
+        (task.isCompleted ? '<span class="tag">Done</span>' : '') + '</div></div>' +
+        '<div class="task-actions"><button class="mini" data-action="edit" aria-label="Edit task" title="Edit">✎</button><button class="mini" data-action="delete" aria-label="Delete task" title="Delete">⌫</button></div></article>';
+    }).join('');
+  }
+
+  async function refresh() {
+    const reply = await send('tasks.list');
+    if (!reply.ok) {
+      $('#connection').textContent = 'Storage unavailable';
+      $('#bridgeStatus span:last-child').textContent = reply.error?.message || 'Could not load tasks.';
+      notify(reply.error?.message || 'Could not load tasks.');
+      return;
+    }
+    tasks = reply.result.tasks || [];
+    $('#connection').textContent = 'Saved on this device';
+    $('#bridgeStatus span:last-child').textContent = 'Your tasks are stored locally by the Dart app backend.';
+    render();
+  }
+
+  function openEditor(task) {
+    $('#taskForm').reset();
+    $('#taskId').value = task?.id || '';
+    $('#dialogTitle').textContent = task ? 'Edit task' : 'New task';
+    $('#title').value = task?.title || '';
+    $('#notes').value = task?.notes || '';
+    $('#priority').value = task?.priority || 'normal';
+    $('#dueAt').value = task?.dueAt ? new Date(task.dueAt).toISOString().slice(0,10) : '';
+    dialog.showModal();
+    $('#title').focus();
+  }
+
+  function dueDateValue() {
+    const value = $('#dueAt').value;
+    return value ? new Date(value + 'T12:00:00').toISOString() : null;
+  }
+
+  $('#addTask').addEventListener('click', () => openEditor(null));
+  $('#closeDialog').addEventListener('click', () => dialog.close());
+  $('#cancelDialog').addEventListener('click', () => dialog.close());
+  $('#search').addEventListener('input', render);
+  document.querySelectorAll('[data-filter]').forEach(button => button.addEventListener('click', () => {
+    filter = button.dataset.filter;
+    render();
+  }));
+
+  $('#taskForm').addEventListener('submit', async event => {
+    event.preventDefault();
+    const id = $('#taskId').value;
+    const params = {
+      title: $('#title').value,
+      notes: $('#notes').value,
+      priority: $('#priority').value,
+      dueAt: dueDateValue()
+    };
+    const reply = await send(id ? 'tasks.update' : 'tasks.create', id ? {...params,id} : params);
+    if (!reply.ok) { notify(reply.error?.message || 'Could not save task.'); return; }
+    dialog.close();
+    await refresh();
+    notify(id ? 'Task updated' : 'Task added');
   });
-  document.querySelector('#themeToggle').addEventListener('click', () => {
+
+  taskList.addEventListener('click', async event => {
+    const button = event.target.closest('[data-action]');
+    if (!button) return;
+    const card = button.closest('[data-id]');
+    if (!card) return;
+    const task = tasks.find(item => item.id === card.dataset.id);
+    if (!task) return;
+
+    if (button.dataset.action === 'edit') { openEditor(task); return; }
+    if (button.dataset.action === 'delete') {
+      if (!confirm('Delete "' + task.title + '"? This cannot be undone.')) return;
+      const reply = await send('tasks.delete',{id:task.id});
+      if (!reply.ok) { notify(reply.error?.message || 'Could not delete task.'); return; }
+      await refresh(); notify('Task deleted'); return;
+    }
+  });
+
+  taskList.addEventListener('change', async event => {
+    if (!event.target.matches('[data-action="complete"]')) return;
+    const card = event.target.closest('[data-id]');
+    const task = tasks.find(item => item.id === card?.dataset.id);
+    if (!task) return;
+    const reply = await send('tasks.complete',{id:task.id,completed:event.target.checked});
+    if (!reply.ok) { notify(reply.error?.message || 'Could not update task.'); await refresh(); return; }
+    await refresh();
+    notify(event.target.checked ? 'Task completed' : 'Task reopened');
+  });
+
+  $('#themeToggle').addEventListener('click', () => {
     const dark = document.documentElement.dataset.theme !== 'dark';
     document.documentElement.dataset.theme = dark ? 'dark' : 'light';
   });
+  $('#todayLabel').textContent = new Date().toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'});
+  refresh();
 })();
 </script>
 </body>
