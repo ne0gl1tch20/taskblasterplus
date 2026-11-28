@@ -50,10 +50,19 @@ jobs:
       - name: Package Windows output
         shell: pwsh
         run: Compress-Archive -Path build/windows/x64/runner/Debug/* -DestinationPath taskblasterplus-windows-debug.zip
+      - name: Create temporary Windows signing certificate
+        shell: pwsh
+        run: |
+          $cert = New-SelfSignedCertificate -Type Custom -Subject "CN=TaskBlasterPlus" -FriendlyName "TaskBlasterPlus Debug Signing" -KeyAlgorithm RSA -KeyLength 2048 -HashAlgorithm SHA256 -KeyUsage DigitalSignature -TextExtension @("2.5.29.37={text}1.3.6.1.5.5.7.3.3") -CertStoreLocation "Cert:\\CurrentUser\\My"
+          $password = ConvertTo-SecureString "taskblasterplus-debug" -Force -AsPlainText
+          Export-PfxCertificate -Cert $cert -FilePath "$env:RUNNER_TEMP\\TaskBlasterPlus.pfx" -Password $password
+          Export-Certificate -Cert $cert -FilePath "$env:RUNNER_TEMP\\TaskBlasterPlus.cer"
       - name: Build signed Windows MSIX
+        shell: pwsh
         run: |
           flutter build windows --release
-          dart run msix:create --build-windows false --install-certificate false --with-test-certificate-installer
+          dart run msix:create --build-windows false --install-certificate false --certificate-path "$env:RUNNER_TEMP\\TaskBlasterPlus.pfx" --certificate-password "taskblasterplus-debug"
+          Copy-Item "$env:RUNNER_TEMP\\TaskBlasterPlus.cer" build/windows/TaskBlasterPlus.cer
       - name: Upload Windows MSIX package and test certificate installer
         uses: actions/upload-artifact@v4
         with:
