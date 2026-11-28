@@ -10,6 +10,7 @@ class Task {
     required this.updatedAt,
     required this.isCompleted,
     this.dueAt,
+    this.tags = const [],
   });
 
   final String id;
@@ -20,6 +21,7 @@ class Task {
   final DateTime updatedAt;
   final DateTime? dueAt;
   final bool isCompleted;
+  final List<String> tags;
 
   Task copyWith({
     String? title,
@@ -29,6 +31,7 @@ class Task {
     DateTime? dueAt,
     bool clearDueAt = false,
     bool? isCompleted,
+    List<String>? tags,
   }) {
     return Task(
       id: id,
@@ -39,6 +42,7 @@ class Task {
       updatedAt: updatedAt ?? this.updatedAt,
       dueAt: clearDueAt ? null : (dueAt ?? this.dueAt),
       isCompleted: isCompleted ?? this.isCompleted,
+      tags: tags ?? this.tags,
     );
   }
 
@@ -51,6 +55,7 @@ class Task {
         'updatedAt': updatedAt.toUtc().toIso8601String(),
         'dueAt': dueAt?.toUtc().toIso8601String(),
         'isCompleted': isCompleted,
+        'tags': tags,
       };
 
   factory Task.fromJson(Map<String, dynamic> json) {
@@ -62,6 +67,7 @@ class Task {
     final updatedAt = json['updatedAt'];
     final dueAt = json['dueAt'];
     final isCompleted = json['isCompleted'];
+    final tags = json['tags'] ?? const <dynamic>[];
 
     if (id is! String || id.isEmpty || id.length > 100) {
       throw const FormatException('Task ID is missing or invalid.');
@@ -78,7 +84,7 @@ class Task {
     if (createdAt is! String || updatedAt is! String) {
       throw const FormatException('Task timestamps are missing.');
     }
-    if (isCompleted is! bool || (dueAt != null && dueAt is! String)) {
+    if (isCompleted is! bool || (dueAt != null && dueAt is! String) || tags is! List || tags.length > 10 || tags.any((tag) => tag is! String || tag.trim().isEmpty || tag.length > 24)) {
       throw const FormatException('Task completion or due date is invalid.');
     }
 
@@ -98,6 +104,7 @@ class Task {
       updatedAt: updated,
       dueAt: due,
       isCompleted: isCompleted,
+      tags: tags.cast<String>().map((tag) => tag.trim()).toList(growable: false),
     );
   }
 }
