@@ -5,6 +5,8 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:taskblasterplus/bridge/bridge_protocol.dart';
+import 'package:taskblasterplus/modules/tasks/task.dart';
+import 'package:taskblasterplus/modules/tasks/task_repository.dart';
 import 'package:webview_flutter/webview_flutter.dart' as android_web;
 import 'package:webview_flutter_windows/webview_flutter_windows.dart' as windows_web;
 
@@ -13,7 +15,7 @@ void main() {
   runApp(const TaskBlasterPlusApp());
 }
 
-class TaskBlasterPlusApp extends StatelessWidget {
+class _BridgeFailure implements Exception {\n  const _BridgeFailure(this.code, this.message);\n  final String code;\n  final String message;\n}\n\nclass TaskBlasterPlusApp extends StatelessWidget {
   const TaskBlasterPlusApp({super.key});
 
   @override
@@ -40,6 +42,7 @@ class _AppHostState extends State<AppHost> {
   StreamSubscription<dynamic>? _windowsMessages;
   String? _error;
   bool _ready = false;
+  TaskRepository? _tasks;
 
   @override
   void initState() {
@@ -49,6 +52,7 @@ class _AppHostState extends State<AppHost> {
 
   Future<void> _initialize() async {
     try {
+      _tasks ??= await TaskRepository.openDefault();
       if (Platform.isAndroid) {
         final controller = android_web.WebViewController()
           ..setJavaScriptMode(android_web.JavaScriptMode.unrestricted)
@@ -92,23 +96,93 @@ class _AppHostState extends State<AppHost> {
     final method = request.method;
 
     Map<String, dynamic> response;
-    switch (method) {
-      case 'app.ping':
-        response = {
-          'id': id,
-          'ok': true,
-          'result': {
+    try {
+      final repository = _tasks;
+      if (repository == null) throw StateError('Task storage is not ready.');
+
+      Object? requiredValue(String key, Type type) {
+        final value = request.params[key];
+        if (value == null) throw FormatException('Missing required field: $key');
+        if (type == String && value is! String) throw FormatException('$key must be text.');
+        return value;
+      }
+
+      TaskPriority priorityFrom(Object? value) {
+        if (value == null) return TaskPriority.normal;
+        if (value is! String) throw const FormatException('Priority must be text.');
+        return TaskPriority.values.firstWhere(
+          (item) => item.name == value,
+          orElse: () => throw const FormatException('Priority must be low, normal or high.'),
+        );
+      }
+
+      DateTime? dueDateFrom(Map<String, dynamic> params) {
+        final value = params['dueAt'];
+        if (value == null || value == '') return null;
+        if (value is! String) throw const FormatException('Due date must be an ISO date string.');
+        final parsed = DateTime.tryParse(value);
+        if (parsed == null) throw const FormatException('Due date is invalid.');
+        return parsed;
+      }
+
+      Object result;
+      switch (method) {
+        case 'app.ping':
+          result = {
             'message': 'Dart bridge connected',
             'platform': Platform.isAndroid ? 'android' : 'windows',
             'protocolVersion': 1,
-          },
-        };
-      default:
-        response = {
-          'id': id,
-          'ok': false,
-          'error': {'code': 'METHOD_NOT_FOUND', 'message': 'Unknown bridge method.'},
-        };
+          };
+        case 'tasks.list':
+          result = {'tasks': (await repository.getAll()).map((task) => task.toJson()).toList()};
+        case 'tasks.create':
+          final title = requiredValue('title', String) as String;
+          final notes = request.params['notes'] ?? '';
+          if (notes is! String) throw const FormatException('Notes must be text.');
+          final task = await repository.create(
+            title: title,
+            notes: notes,
+            priority: priorityFrom(request.params['priority']),
+            dueAt: dueDateFrom(request.params),
+          );
+          result = {'task': task.toJson()};
+        case 'tasks.update':
+          final id = requiredValue('id', String) as String;
+          final title = requiredValue('title', String) as String;
+          final notes = request.params['notes'] ?? '';
+          if (notes is! String) throw const FormatException('Notes must be text.');
+          final task = await repository.update(
+            id: id,
+            title: title,
+            notes: notes,
+            priority: priorityFrom(request.params['priority']),
+            dueAt: dueDateFrom(request.params),
+          );
+          result = {'task': task.toJson()};
+        case 'tasks.complete':
+          final id = requiredValue('id', String) as String;
+          final completed = request.params['completed'];
+          if (completed is! bool) throw const FormatException('Completed must be true or false.');
+          final task = await repository.setCompleted(id, completed);
+          result = {'task': task.toJson()};
+        case 'tasks.delete':
+          final id = requiredValue('id', String) as String;
+          await repository.delete(id);
+          result = {'deletedId': id};
+        default:
+          throw const _BridgeFailure('METHOD_NOT_FOUND', 'Unknown bridge method.');
+      }
+      response = {'id': id, 'ok': true, 'result': result};
+    } on _BridgeFailure catch (error) {
+      response = {'id': id, 'ok': false, 'error': {'code': error.code, 'message': error.message}};
+    } on ArgumentError catch (error) {
+      response = {'id': id, 'ok': false, 'error': {'code': 'INVALID_ARGUMENT', 'message': error.message ?? 'Invalid input.'}};
+    } on FormatException catch (error) {
+      response = {'id': id, 'ok': false, 'error': {'code': 'INVALID_DATA', 'message': error.message}};
+    } on StateError catch (error) {
+      response = {'id': id, 'ok': false, 'error': {'code': 'NOT_FOUND_OR_NOT_READY', 'message': error.message}};
+    } catch (_) {
+      response = {'id': id, 'ok': false, 'error': {'code': 'INTERNAL_ERROR', 'message': 'The operation failed. Your saved data was not intentionally changed.'}};
     }
 
     final encoded = jsonEncode(response);
