@@ -1,25 +1,39 @@
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:taskblasterplus/modules/tasks/task.dart';
 import 'package:taskblasterplus/modules/tasks/task_repository.dart';
+import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
 void main() {
   late Directory directory;
   late TaskRepository repository;
+  late String databasePath;
 
   setUp(() async {
+    sqfliteFfiInit();
     directory = await Directory.systemTemp.createTemp('taskblasterplus-test-');
-    repository = TaskRepository(File('${directory.path}/tasks.json'));
+    databasePath = '${directory.path}/tasks.db';
+    repository = await TaskRepository.openAt(
+      factory: databaseFactoryFfi,
+      path: databasePath,
+    );
   });
 
   tearDown(() async {
+    await repository.close();
     if (await directory.exists()) await directory.delete(recursive: true);
   });
 
-  test('creates tasks and restores them from disk', () async {
+  test('creates tasks and restores them from SQLite', () async {
     final created = await repository.create(title: '  Finish reviewer  ', notes: 'AP');
-    final restored = await TaskRepository(File('${directory.path}/tasks.json')).getAll();
+    await repository.close();
+    repository = await TaskRepository.openAt(
+      factory: databaseFactoryFfi,
+      path: databasePath,
+    );
+    final restored = await repository.getAll();
 
     expect(created.title, 'Finish reviewer');
     expect(restored, hasLength(1));
@@ -65,8 +79,52 @@ void main() {
     expect(await repository.getAll(), isEmpty);
   });
 
-  test('rejects corrupted save files instead of overwriting them', () async {
-    await File('${directory.path}/tasks.json').writeAsString('not json');
-    await expectLater(repository.getAll(), throwsFormatException);
+  test('imports the previous JSON save into SQLite', () async {
+    final timestamp = DateTime.utc(2026, 11, 28).toIso8601String();
+    final legacyFile = File('${directory.path}/tasks-v1.json');
+    await legacyFile.writeAsString(jsonEncode({
+      'schemaVersion': 1,
+      'tasks': [
+        {
+          'id': 'legacy-task-1',
+          'title': 'Migrated task',
+          'notes': 'Preserve existing work',
+          'priority': 'high',
+          'createdAt': timestamp,
+          'updatedAt': timestamp,
+          'dueAt': null,
+          'isCompleted': false,
+        }
+      ],
+    }));
+
+    await repository.close();
+    repository = await TaskRepository.openAt(
+      factory: databaseFactoryFfi,
+      path: databasePath,
+      legacyFile: legacyFile,
+    );
+
+    final tasks = await repository.getAll();
+    expect(tasks, hasLength(1));
+    expect(tasks.single.id, 'legacy-task-1');
+    expect(tasks.single.title, 'Migrated task');
+    expect(await legacyFile.exists(), isTrue);
+  });
+
+  test('rejects corrupted legacy JSON without deleting the source file', () async {
+    final legacyFile = File('${directory.path}/tasks-v1.json');
+    await legacyFile.writeAsString('not json');
+    await repository.close();
+
+    await expectLater(
+      TaskRepository.openAt(
+        factory: databaseFactoryFfi,
+        path: databasePath,
+        legacyFile: legacyFile,
+      ),
+      throwsFormatException,
+    );
+    expect(await legacyFile.readAsString(), 'not json');
   });
 }
