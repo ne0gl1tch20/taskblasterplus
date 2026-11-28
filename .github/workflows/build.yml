@@ -20,8 +20,10 @@ jobs:
           cache: true
       - name: Install Android API 37
         run: |
-          yes | sdkmanager --licenses
-          sdkmanager "platforms;android-37"
+          SDKMANAGER="$(find "${ANDROID_HOME:-/usr/local/lib/android/sdk}" -type f -name sdkmanager -print -quit)"
+          test -x "$SDKMANAGER"
+          yes | "$SDKMANAGER" --licenses
+          "$SDKMANAGER" "platforms;android-37"
       - name: Generate Android runner
         run: flutter create --platforms=android --project-name taskblasterplus .
       - name: Configure Android notifications and biometric host
