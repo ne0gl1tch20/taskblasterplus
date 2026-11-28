@@ -4,11 +4,19 @@ An offline-first productivity workspace for Android and Windows.
 
 **Architecture:** Flutter host + shared HTML/CSS/JavaScript interface + Dart application backend.
 
-## Project status
+## Implemented modules
 
-The initial Flutter host and shared WebView UI scaffold are committed. The first task-manager flow is now implemented: create, edit, complete, reopen, delete, search, filters (All, To do, Today, Upcoming, Overdue and Completed), priority and due dates. Repository writes are serialized to prevent concurrent requests from losing updates. Dart stores tasks in SQLite on Android and Windows. The previous versioned JSON save is imported transactionally once and retained as a recovery copy.
+- **Tasks:** create, edit, complete, reopen, delete, search, sort, filter (All, To do, Today, Upcoming, Overdue and Completed), priority, due date/time and tags. Tasks are stored in SQLite.
+- **Quiz Studio:** paste reviewer notes, generate a copyable external-AI prompt, import a versioned JSON response, validate and preview questions, save quizzes, take quizzes, grade supported formats locally and review attempts.
+- **Focus:** configurable Pomodoro focus/break cycles with saved timer state and focus-session history.
+- **Tools:** stopwatch with laps, persistent countdown timer and a local alarm list. Alarm alerts currently run only while the app is open; background scheduling is not enabled.
+- **App lock:** optional PIN, platform secure-storage verifier, launch lock, five-minute inactivity relock and temporary lockout after repeated failed attempts. This is a privacy barrier, not database encryption. Biometric and Windows Hello unlock are not implemented.
+- **Developer Settings:** debug-build-only save inspection, bridge/storage diagnostics and rollback to the snapshot made before the last workspace restore.
+- **Settings:** persistent appearance preference and JSON workspace backup/restore. PIN credentials are excluded from backups.
 
-Automated SQLite repository tests cover persistence, concurrent writes, legacy JSON migration and corrupted-import safety, but have not yet been confirmed by a successful CI run. Categories, task history, backup/restore, Android/Windows runner generation and real device/desktop verification are still pending. Quiz, app lock and focus utilities are planned, not implemented.
+## Verification status
+
+Implementation is in progress. Automated validation and Android/Windows debug builds are running in GitHub Actions. Do not treat a module as release-ready until the workflow passes and platform-specific behavior is checked on real Android and Windows devices. The same HTML UI is shared between platforms.
 
 ## Development
 
@@ -17,8 +25,10 @@ Requires Flutter 3.44+ and Dart 3.12+.
 ```bash
 flutter create --platforms=android,windows --project-name taskblasterplus .
 flutter pub get
-flutter test
+dart format lib test
 flutter analyze
+flutter test
+node tool/validate_web.mjs
 flutter run -d android
 flutter run -d windows
 ```
