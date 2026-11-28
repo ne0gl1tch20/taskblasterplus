@@ -425,7 +425,10 @@ class TaskRepository {
 
   static void _validateDocumentKey(String key) {
     if (key.trim().isEmpty || key.length > 120 ||
-        !RegExp(r'^[a-zA-Z0-9._-]+
+        !RegExp(r'^[a-zA-Z0-9._-]+$').hasMatch(key)) {
+      throw ArgumentError('Module data key is invalid.');
+    }
+  }
 
   static void _validateTags(List<String> tags) {
     if (tags.length > 10 || tags.any((tag) => tag.trim().isEmpty || tag.trim().length > 24)) {
