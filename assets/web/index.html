@@ -229,6 +229,12 @@
   }
 
   async function refresh() {
+    const lock = await send('app.lock.status');
+    if (lock.ok && lock.result.enabled && !lock.result.unlocked) {
+      setPage('lock');
+      renderModule('lock');
+      return;
+    }
     const reply = await send('tasks.list');
     if (!reply.ok) {
       $('#connection').textContent = 'Storage unavailable';
@@ -330,9 +336,16 @@
       initTools();
     } else if (page === 'settings') {
       host.innerHTML=moduleHeader('Settings','Personalize your workspace and manage your data.')+
-      '<div class="module-grid"><div class="module-card"><h3>Appearance</h3><label class="module-form">Theme<select id="themeSetting"><option value="system">System default</option><option value="light">Light</option><option value="dark">Dark</option></select></label><div class="module-actions"><button class="primary" id="saveTheme">Save appearance</button></div></div>'+
+      '<div class="module-grid"><div class="module-card"><h3>App lock</h3><p>Optional 4–8 digit PIN gate. The PIN verifier is stored using the platform secure-storage service, not in workspace backups.</p><form id="lockForm" class="module-form"><label>New PIN<input id="lockPin" type="password" inputmode="numeric" minlength="4" maxlength="8" pattern="[0-9]{4,8}" placeholder="4–8 digits"></label><label>Confirm PIN<input id="lockConfirm" type="password" inputmode="numeric" minlength="4" maxlength="8" pattern="[0-9]{4,8}" placeholder="Confirm PIN"></label><button class="primary" type="submit">Enable / change PIN</button></form><div class="module-actions"><button class="secondary" id="disableLock">Disable app lock</button><button class="secondary" id="relockNow">Lock now</button></div><p id="lockStatus" class="helper"></p></div><div class="module-card"><h3>Appearance</h3><label class="module-form">Theme<select id="themeSetting"><option value="system">System default</option><option value="light">Light</option><option value="dark">Dark</option></select></label><div class="module-actions"><button class="primary" id="saveTheme">Save appearance</button></div></div>'+
       '<div class="module-card"><h3>Backup & restore</h3><p>Export tasks and module data as a JSON backup. Restore replaces the current workspace after validation.</p><div class="module-actions"><button class="primary" id="exportBackup">Export backup</button><label class="secondary" style="cursor:pointer">Restore JSON<input id="restoreBackup" type="file" accept="application/json,.json" hidden></label></div><p class="helper" id="backupStatus"></p></div>'+
-      '<div class="module-card"><h3>Keyboard shortcuts</h3><p><b>N</b> New task · <b>/</b> Search · <b>Esc</b> Close dialogs.</p></div><div class="module-card"><h3>About</h3><p>TaskBlasterPlus · Offline-first productivity workspace.</p><p class="helper">Some OS integrations such as guaranteed background alarms and biometric lock are not available yet.</p></div></div>';
+      '<div class="module-card" id="developerCard" hidden><h3>Developer Settings</h3><p>Debug-build diagnostics and save inspection. Imports are schema-validated and transactional.</p><div class="module-actions"><button class="primary" id="inspectSave">Inspect save</button><button class="secondary" id="runDiagnostics">Run diagnostics</button></div><pre class="module-output" id="developerOutput"></pre></div><div class="module-card"><h3>Keyboard shortcuts</h3><p><b>N</b> New task · <b>/</b> Search · <b>Esc</b> Close dialogs.</p></div><div class="module-card"><h3>About</h3><p>TaskBlasterPlus · Offline-first productivity workspace.</p><p class="helper">Some OS integrations such as guaranteed background alarms and biometric lock are not available yet.</p></div></div>';
+      const lockStatus=await send('app.lock.status');
+      $('#lockStatus').textContent=lockStatus.ok?(lockStatus.result.enabled?'App lock is enabled.':'App lock is disabled.'):'Secure storage is unavailable on this device.';
+      $('#lockForm').onsubmit=async event=>{event.preventDefault();const pin=$('#lockPin').value,confirmation=$('#lockConfirm').value;const reply=await send('app.lock.configure',{pin,confirmation});if(!reply.ok){$('#lockStatus').textContent=reply.error.message;return;}$('#lockStatus').textContent='App lock enabled. It will be required the next time the app starts.';$('#lockForm').reset();notify('App lock enabled');};
+      $('#disableLock').onclick=async()=>{const pin=prompt('Enter your current PIN to disable app lock');if(pin===null)return;const reply=await send('app.lock.disable',{pin});$('#lockStatus').textContent=reply.ok?'App lock disabled.':reply.error.message;};
+      $('#relockNow').onclick=async()=>{await send('app.lock.relock');setPage('lock');};
+      const ping=await send('app.ping');
+      if(ping.ok&&ping.result.isDebugBuild){$('#developerCard').hidden=false;$('#inspectSave').onclick=async()=>{const result=await send('workspace.export');$('#developerOutput').textContent=result.ok?JSON.stringify(result.result,null,2):result.error.message;};$('#runDiagnostics').onclick=async()=>{const status=await send('app.ping');const docs=await send('documents.list');$('#developerOutput').textContent=JSON.stringify({bridge:status.ok?status.result:status.error,documents:docs.ok?Object.keys(docs.result.documents||{}).length:docs.error},null,2);};}
       const savedTheme=await getDoc('settings.theme').catch(()=>null);
       $('#themeSetting').value=savedTheme||'system';
       $('#saveTheme').onclick=async()=>{const value=$('#themeSetting').value;await putDoc('settings.theme',value);document.documentElement.dataset.theme=value==='dark'?'dark':'light';notify('Appearance saved');};
