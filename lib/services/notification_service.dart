@@ -121,10 +121,7 @@ class AppNotificationService {
           playSound: true,
           enableVibration: true,
         ),
-        windows: WindowsNotificationDetails(actions: [
-          WindowsAction(content: 'Snooze 5 min', arguments: 'snooze'),
-          WindowsAction(content: 'Dismiss', arguments: 'dismiss'),
-        ]),
+        windows: WindowsNotificationDetails(),
       ),
       androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
       payload: 'timer:$id',
