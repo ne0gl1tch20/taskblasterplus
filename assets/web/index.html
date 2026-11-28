@@ -8,6 +8,7 @@
 <style>
 :root{color-scheme:light;--bg:#f7f2fa;--surface:#fff;--surface2:#f0ebf4;--ink:#1d1b20;--muted:#625b66;--primary:#6750a4;--on-primary:#fff;--outline:#79747e;--soft:#eaddff;--success:#386a20;--danger:#b3261e;--shadow:0 10px 30px #241a3210;font-family:Inter,Roboto,"Segoe UI",sans-serif}
 :root[data-theme="dark"]{color-scheme:dark;--bg:#141218;--surface:#211f26;--surface2:#302d36;--ink:#e7e0e8;--muted:#c9c1cc;--primary:#d0bcff;--on-primary:#381e72;--outline:#938d99;--soft:#4a376b;--success:#b5d99c;--danger:#ffb4ab;--shadow:0 10px 30px #0004}
+@media(prefers-color-scheme:dark){:root:not([data-theme]){color-scheme:dark;--bg:#141218;--surface:#211f26;--surface2:#302d36;--ink:#e7e0e8;--muted:#c9c1cc;--primary:#d0bcff;--on-primary:#381e72;--outline:#938d99;--soft:#4a376b;--success:#b5d99c;--danger:#ffb4ab;--shadow:0 10px 30px #0004}}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);min-height:100vh}button,input,textarea,select{font:inherit}button{cursor:pointer}button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid var(--primary);outline-offset:2px}.app{max-width:1040px;margin:auto;padding:22px clamp(15px,4vw,38px) 40px}.top{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:24px}.brand{display:flex;align-items:center;gap:11px}.logo{width:43px;height:43px;border-radius:15px;background:var(--soft);display:grid;place-items:center;color:var(--primary);font-size:23px}.eyebrow{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-weight:750}.brand h1{font-size:19px;margin:2px 0 0;letter-spacing:-.04em}.icon-btn{border:0;border-radius:50%;width:44px;height:44px;background:var(--surface2);color:var(--ink);font-size:19px}.hero{border-radius:29px;padding:clamp(22px,4vw,34px);background:linear-gradient(130deg,var(--soft),var(--surface2));box-shadow:var(--shadow)}.hero-top{display:flex;justify-content:space-between;align-items:center;gap:12px}.pill{display:inline-flex;align-items:center;gap:7px;border-radius:999px;padding:7px 11px;background:var(--surface);font-size:11px;font-weight:750;color:var(--success)}.dot{width:7px;height:7px;border-radius:50%;background:currentColor}.hero h2{font-size:clamp(28px,5vw,42px);line-height:1.05;letter-spacing:-.055em;margin:16px 0 9px}.hero p{color:var(--muted);line-height:1.5;margin:0;max-width:560px}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:18px 0 25px}.stat{background:var(--surface);border:1px solid color-mix(in srgb,var(--outline) 14%,transparent);border-radius:19px;padding:15px}.stat strong{font-size:24px;letter-spacing:-.05em}.stat span{display:block;color:var(--muted);font-size:12px;margin-top:2px}.section-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:20px 1px 12px}.section-head h3{font-size:20px;letter-spacing:-.035em;margin:0}.primary{border:0;border-radius:999px;padding:12px 17px;background:var(--primary);color:var(--on-primary);font-weight:750;box-shadow:0 3px 9px #0001}.primary:active,.secondary:active,.icon-btn:active{transform:scale(.97)}.toolbar{display:flex;gap:10px;margin-bottom:13px}.search{flex:1;min-width:0;border:1px solid var(--outline);border-radius:15px;background:var(--surface);padding:12px 14px;color:var(--ink)}.filters{display:flex;gap:7px;overflow:auto;padding:2px 0 9px;scrollbar-width:thin}.filter{border:1px solid var(--outline);border-radius:999px;background:transparent;color:var(--ink);padding:8px 13px;white-space:nowrap;font-size:12px;font-weight:700}.filter.active{background:var(--soft);border-color:transparent;color:var(--ink)}.task-list{display:grid;gap:10px}.task{display:flex;align-items:flex-start;gap:12px;background:var(--surface);border:1px solid color-mix(in srgb,var(--outline) 16%,transparent);border-radius:19px;padding:15px;box-shadow:var(--shadow);animation:enter .2s ease both}.check{appearance:none;flex:0 0 23px;width:23px;height:23px;border:1.7px solid var(--outline);border-radius:8px;margin:1px 0 0;display:grid;place-items:center;cursor:pointer}.check:checked{background:var(--primary);border-color:var(--primary)}.check:checked:after{content:"✓";color:var(--on-primary);font-weight:900}.task-main{flex:1;min-width:0}.task-title{font-size:15px;font-weight:750;overflow-wrap:anywhere}.task.completed .task-title{text-decoration:line-through;color:var(--muted)}.task-notes{font-size:12px;color:var(--muted);margin-top:5px;white-space:pre-wrap;overflow-wrap:anywhere}.meta{display:flex;align-items:center;flex-wrap:wrap;gap:7px;margin-top:9px}.tag{border-radius:999px;background:var(--surface2);padding:4px 8px;font-size:10px;color:var(--muted);font-weight:750}.tag.high{color:var(--danger)}.task-actions{display:flex;gap:4px}.mini{border:0;background:transparent;color:var(--muted);width:34px;height:34px;border-radius:50%;font-size:16px}.mini:hover{background:var(--surface2);color:var(--ink)}.empty{padding:34px 18px;text-align:center;background:var(--surface);border-radius:22px;border:1px dashed var(--outline)}.empty .symbol{font-size:32px}.empty strong{display:block;margin:8px 0 4px}.empty p{color:var(--muted);font-size:13px;margin:0}.bridge{margin-top:17px;color:var(--muted);font-size:11px;display:flex;align-items:center;gap:8px}.bridge .dot{color:var(--success)}
 .primary-nav{display:flex;align-items:center;gap:7px;margin:0 0 22px;overflow-x:auto;padding:7px;background:var(--surface);border:1px solid color-mix(in srgb,var(--outline) 15%,transparent);border-radius:20px;box-shadow:var(--shadow)}
 .nav-item{display:flex;align-items:center;justify-content:center;gap:9px;min-height:44px;padding:0 17px;border:0;border-radius:14px;background:transparent;color:var(--muted);font-size:13px;font-weight:750;transition:background .2s,color .2s,transform .2s;flex:1}
@@ -238,6 +239,12 @@
   }
 
   async function refresh() {
+    const bridge = await send('app.ping');
+    if (!bridge.ok) {
+      $('#connection').textContent = 'Disconnected';
+      $('#bridgeStatus span:last-child').textContent = bridge.error?.message || 'The native app bridge is not responding.';
+      return;
+    }
     const lock = await send('app.lock.status');
     if (lock.ok && lock.result.enabled && !lock.result.unlocked) {
       setPage('lock');
@@ -406,7 +413,7 @@
       if(ping.ok&&ping.result.isDebugBuild){$('#developerCard').hidden=false;$('#inspectSave').onclick=async()=>{const result=await send('workspace.export');$('#developerOutput').textContent=result.ok?JSON.stringify(result.result,null,2):result.error.message;};$('#runDiagnostics').onclick=async()=>{const status=await send('app.ping');const docs=await send('documents.list');$('#developerOutput').textContent=JSON.stringify({bridge:status.ok?status.result:status.error,documents:docs.ok?Object.keys(docs.result.documents||{}).length:docs.error},null,2);};$('#rollbackSave').onclick=async()=>{if(!confirm('Restore the workspace snapshot made before the last import?'))return;const result=await send('workspace.rollback');if(result.ok){await refresh();$('#developerOutput').textContent='Previous workspace snapshot restored.';}else $('#developerOutput').textContent=result.error.message;};}
       const savedTheme=await getDoc('settings.theme').catch(()=>null);
       $('#themeSetting').value=savedTheme||'system';
-      $('#saveTheme').onclick=async()=>{const value=$('#themeSetting').value;await putDoc('settings.theme',value);document.documentElement.dataset.theme=value==='dark'?'dark':'light';notify('Appearance saved');};
+      $('#saveTheme').onclick=async()=>{const value=$('#themeSetting').value;await putDoc('settings.theme',value);applyTheme(value);notify(value==='system'?'Following your device theme':'Appearance saved');};
       $('#exportBackup').onclick=async()=>{try{const reply=await send('workspace.export');if(!reply.ok)throw new Error(reply.error.message);const blob=new Blob([JSON.stringify(reply.result,null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='taskblasterplus-backup.json';a.click();URL.revokeObjectURL(url);$('#backupStatus').textContent='Backup exported.';}catch(e){$('#backupStatus').textContent=e.message;}};
       $('#restoreBackup').onchange=async event=>{const file=event.target.files[0];if(!file)return;try{const data=JSON.parse(await file.text());const preview=await send('workspace.previewImport',{backup:data});if(!preview.ok)throw new Error(preview.error.message);const d=preview.result;const rows=[['Tasks',d.tasks],['Module data',d.documents],['Categories',d.categories],['Task history',{added:d.history.incoming,changed:0,removed:0}]];$('#backupPreview').innerHTML='<div class="question-card"><strong>Restore preview</strong>'+rows.map(([label,value])=>'<p>'+label+': '+(value.added||0)+' added · '+(value.changed||0)+' changed · '+(value.removed||0)+' removed</p>').join('')+'</div>';const summary='Restore this backup?\nTasks: '+d.tasks.added+' added, '+d.tasks.changed+' changed, '+d.tasks.removed+' removed.\nModule data: '+d.documents.added+' added, '+d.documents.changed+' changed, '+d.documents.removed+' removed.\nCategories: '+d.categories.added+' added, '+d.categories.removed+' removed.';if(!confirm(summary))return;const reply=await send('workspace.import',{backup:data});if(!reply.ok)throw new Error(reply.error.message);await refresh();$('#backupStatus').textContent='Backup restored. The previous workspace is available for rollback.';notify('Workspace restored');}catch(e){$('#backupStatus').textContent=e.message;}};
     }
@@ -559,13 +566,24 @@
     notify(event.target.checked ? 'Task completed' : 'Task reopened');
   });
 
-  $('#themeToggle').addEventListener('click', async () => {
-    const dark = document.documentElement.dataset.theme !== 'dark';
+  const themeMedia = window.matchMedia('(prefers-color-scheme: dark)');
+  let themeMode = 'system';
+  function applyTheme(mode) {
+    themeMode = ['system','light','dark'].includes(mode) ? mode : 'system';
+    const dark = themeMode === 'dark' || (themeMode === 'system' && themeMedia.matches);
     document.documentElement.dataset.theme = dark ? 'dark' : 'light';
-    await putDoc('settings.theme',dark?'dark':'light').catch(()=>{});
+    const themeColor = document.querySelector('meta[name="theme-color"]');
+    if (themeColor) themeColor.content = dark ? '#141218' : '#f7f2fa';
+  }
+  themeMedia.addEventListener?.('change', () => { if (themeMode === 'system') applyTheme('system'); });
+  applyTheme('system');
+  $('#themeToggle').addEventListener('click', async () => {
+    const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+    applyTheme(next);
+    await putDoc('settings.theme',next).catch(()=>{});
   });
   $('#todayLabel').textContent = new Date().toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric'});
-  getDoc('settings.theme').then(theme=>{if(theme==='dark'||theme==='light')document.documentElement.dataset.theme=theme;}).catch(()=>{});
+  getDoc('settings.theme').then(theme=>applyTheme(theme || 'system')).catch(()=>applyTheme('system'));
   refresh();
 })();
 </script>
