@@ -60,12 +60,12 @@ class _AppHostState extends State<AppHost> {
     try {
       _tasks ??= await TaskRepository.openDefault();
       if (Platform.isAndroid) {
-        final controller = android_web.WebViewController()
-          ..setJavaScriptMode(android_web.JavaScriptMode.unrestricted)
-          ..addJavaScriptChannel(
-            'TaskBlasterBridge',
-            onMessageReceived: (message) => unawaited(_handleMessage(message.message)),
-          );
+        final controller = android_web.WebViewController();
+        await controller.setJavaScriptMode(android_web.JavaScriptMode.unrestricted);
+        await controller.addJavaScriptChannel(
+          'TaskBlasterBridge',
+          onMessageReceived: (message) => unawaited(_handleMessage(message.message)),
+        );
         _androidController = controller;
         await controller.loadFlutterAsset('assets/web/index.html');
       } else if (Platform.isWindows) {
