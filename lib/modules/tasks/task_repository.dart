@@ -459,35 +459,5 @@ class TaskRepository {
         'isCompleted': row['is_completed'] == 1,
         'tags': jsonDecode(row['tags_json'] as String),
       });
-}
-).hasMatch(key)) {
-      throw ArgumentError('Module data key is invalid.');
-    }
-  }
-
   Future<void> close() => _database.close();
-
-  static Map<String, Object?> _rowFromTask(Task task) => {
-        'id': task.id,
-        'title': task.title,
-        'notes': task.notes,
-        'priority': task.priority.name,
-        'created_at': task.createdAt.toUtc().toIso8601String(),
-        'updated_at': task.updatedAt.toUtc().toIso8601String(),
-        'due_at': task.dueAt?.toUtc().toIso8601String(),
-        'tags_json': jsonEncode(task.tags),
-        'is_completed': task.isCompleted ? 1 : 0,
-      };
-
-  static Task _taskFromRow(Map<String, Object?> row) => Task.fromJson({
-        'id': row['id'],
-        'title': row['title'],
-        'notes': row['notes'],
-        'priority': row['priority'],
-        'createdAt': row['created_at'],
-        'updatedAt': row['updated_at'],
-        'dueAt': row['due_at'],
-        'isCompleted': row['is_completed'] == 1,
-        'tags': jsonDecode(row['tags_json'] as String),
-      });
 }
