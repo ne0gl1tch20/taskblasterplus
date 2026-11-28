@@ -289,11 +289,11 @@
   function noteActivity(){
     if(currentPage==='lock')return;
     if(!idleLockDeadline)return;
-    if(Date.now()>=idleLockDeadline){clearTimeout(idleLockTimer);send('app.lock.relock').then(()=>setPage('lock'));return;}
+    if(Date.now()>=idleLockDeadline){clearTimeout(idleLockTimer);send('app.lock.status').then(status=>{idleLockDeadline=0;if(status.ok&&status.result.enabled)return send('app.lock.relock').then(()=>setPage('lock'));});return;}
     armIdleLock();
   }
   ['pointerdown','keydown','touchstart'].forEach(type=>document.addEventListener(type,noteActivity,{passive:true}));
-  document.addEventListener('visibilitychange',()=>{if(!document.hidden&&idleLockDeadline&&Date.now()>=idleLockDeadline){clearTimeout(idleLockTimer);send('app.lock.relock').then(()=>setPage('lock'));}});
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden&&idleLockDeadline&&Date.now()>=idleLockDeadline){clearTimeout(idleLockTimer);send('app.lock.status').then(status=>{idleLockDeadline=0;if(status.ok&&status.result.enabled)return send('app.lock.relock').then(()=>setPage('lock'));});}});
   function setPage(page) {
     currentPage = page;
     $('#taskView').hidden = page !== 'tasks';
@@ -361,8 +361,8 @@
       const lockStatus=await send('app.lock.status');
       $('#lockStatus').textContent=lockStatus.ok?(lockStatus.result.enabled?'App lock is enabled.':'App lock is disabled.'):'Secure storage is unavailable on this device.';
       $('#lockForm').onsubmit=async event=>{event.preventDefault();const pin=$('#lockPin').value,confirmation=$('#lockConfirm').value;const reply=await send('app.lock.configure',{pin,confirmation});if(!reply.ok){$('#lockStatus').textContent=reply.error.message;return;}$('#lockStatus').textContent='App lock enabled. It locks on app launch and after 5 minutes of inactivity.';$('#lockForm').reset();armIdleLock();notify('App lock enabled');};
-      $('#disableLock').onclick=async()=>{const pin=prompt('Enter your current PIN to disable app lock');if(pin===null)return;const reply=await send('app.lock.disable',{pin});$('#lockStatus').textContent=reply.ok?'App lock disabled.':reply.error.message;};
-      $('#relockNow').onclick=async()=>{await send('app.lock.relock');setPage('lock');};
+      $('#disableLock').onclick=async()=>{const pin=prompt('Enter your current PIN to disable app lock');if(pin===null)return;const reply=await send('app.lock.disable',{pin});$('#lockStatus').textContent=reply.ok?'App lock disabled.':reply.error.message;if(reply.ok){clearTimeout(idleLockTimer);idleLockDeadline=0;}};
+      $('#relockNow').onclick=async()=>{const status=await send('app.lock.status');if(status.ok&&status.result.enabled){await send('app.lock.relock');setPage('lock');}else notify('Enable app lock first');};
       const ping=await send('app.ping');
       if(ping.ok&&ping.result.isDebugBuild){$('#developerCard').hidden=false;$('#inspectSave').onclick=async()=>{const result=await send('workspace.export');$('#developerOutput').textContent=result.ok?JSON.stringify(result.result,null,2):result.error.message;};$('#runDiagnostics').onclick=async()=>{const status=await send('app.ping');const docs=await send('documents.list');$('#developerOutput').textContent=JSON.stringify({bridge:status.ok?status.result:status.error,documents:docs.ok?Object.keys(docs.result.documents||{}).length:docs.error},null,2);};$('#rollbackSave').onclick=async()=>{if(!confirm('Restore the workspace snapshot made before the last import?'))return;const result=await send('workspace.rollback');if(result.ok){await refresh();$('#developerOutput').textContent='Previous workspace snapshot restored.';}else $('#developerOutput').textContent=result.error.message;};}
       const savedTheme=await getDoc('settings.theme').catch(()=>null);
