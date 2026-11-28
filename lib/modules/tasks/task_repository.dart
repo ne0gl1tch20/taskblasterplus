@@ -475,6 +475,7 @@ class TaskRepository {
         'created_at': task.createdAt.toUtc().toIso8601String(),
         'updated_at': task.updatedAt.toUtc().toIso8601String(),
         'due_at': task.dueAt?.toUtc().toIso8601String(),
+        'tags_json': jsonEncode(task.tags),
         'is_completed': task.isCompleted ? 1 : 0,
       };
 
@@ -487,5 +488,6 @@ class TaskRepository {
         'updatedAt': row['updated_at'],
         'dueAt': row['due_at'],
         'isCompleted': row['is_completed'] == 1,
+        'tags': jsonDecode(row['tags_json'] as String),
       });
 }
