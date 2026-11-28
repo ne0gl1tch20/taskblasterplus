@@ -72,8 +72,13 @@ class TaskRepository {
     );
 
     final repository = TaskRepository._(database);
-    if (legacyFile != null) await repository._importLegacyJson(legacyFile);
-    return repository;
+    try {
+      if (legacyFile != null) await repository._importLegacyJson(legacyFile);
+      return repository;
+    } catch (_) {
+      await database.close();
+      rethrow;
+    }
   }
 
   Future<T> _serialize<T>(Future<T> Function() operation) async {
@@ -123,10 +128,8 @@ class TaskRepository {
     }
 
     await _database.transaction((transaction) async {
-      final count = Sqflite.firstIntValue(
-            await transaction.rawQuery('SELECT COUNT(*) FROM tasks'),
-          ) ??
-          0;
+      final countRows = await transaction.rawQuery('SELECT COUNT(*) AS count FROM tasks');
+      final count = countRows.single['count'] as int;
       if (count != 0) return;
       for (final task in legacyTasks) {
         await transaction.insert('tasks', _rowFromTask(task));
