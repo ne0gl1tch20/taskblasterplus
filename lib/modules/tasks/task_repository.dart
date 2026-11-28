@@ -67,6 +67,12 @@ class TaskRepository {
           await db.execute(
             'CREATE INDEX tasks_due_status_idx ON tasks(is_completed, due_at)',
           );
+          await db.execute('''
+            CREATE TABLE app_meta (
+              key TEXT PRIMARY KEY NOT NULL,
+              value TEXT NOT NULL
+            )
+          ''');
         },
       ),
     );
@@ -128,12 +134,26 @@ class TaskRepository {
     }
 
     await _database.transaction((transaction) async {
+      final migration = await transaction.query(
+        'app_meta',
+        columns: ['value'],
+        where: 'key = ?',
+        whereArgs: ['legacy_json_v1_migrated'],
+        limit: 1,
+      );
+      if (migration.isNotEmpty) return;
+
       final countRows = await transaction.rawQuery('SELECT COUNT(*) AS count FROM tasks');
       final count = countRows.single['count'] as int;
-      if (count != 0) return;
-      for (final task in legacyTasks) {
-        await transaction.insert('tasks', _rowFromTask(task));
+      if (count == 0) {
+        for (final task in legacyTasks) {
+          await transaction.insert('tasks', _rowFromTask(task));
+        }
       }
+      await transaction.insert('app_meta', {
+        'key': 'legacy_json_v1_migrated',
+        'value': '1',
+      });
     });
   }
 
