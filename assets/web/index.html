@@ -44,19 +44,54 @@
 @keyframes enter{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 @media(max-width:560px){.app{padding-top:14px}.stats{gap:7px}.stat{padding:12px}.stat strong{font-size:21px}.task{padding:13px}.hero{border-radius:24px}.two{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+
+#moduleView{animation:enter .24s ease both;padding-bottom:30px}
+.module-heading{display:flex;justify-content:space-between;align-items:flex-end;gap:14px;margin:4px 1px 18px}
+.module-heading h2{font-size:clamp(26px,5vw,34px);letter-spacing:-.05em;margin:0}
+.module-heading p{font-size:12px;color:var(--muted);margin:6px 0 0}
+.module-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}
+.module-card{background:var(--surface);border:1px solid color-mix(in srgb,var(--outline) 17%,transparent);border-radius:22px;padding:18px;box-shadow:var(--shadow)}
+.module-card h3{margin:0 0 8px;font-size:17px}
+.module-card p,.helper{color:var(--muted);font-size:12px;line-height:1.55}
+.module-card .primary,.module-card .secondary{margin-top:10px}
+.module-form{display:grid;gap:12px}
+.module-form label{font-size:12px;color:var(--muted);font-weight:750;display:grid;gap:6px}
+.module-form input,.module-form textarea,.module-form select{width:100%;border:1px solid var(--outline);border-radius:13px;background:var(--surface);color:var(--ink);padding:12px}
+.module-form textarea{min-height:110px;resize:vertical}
+.module-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.module-actions button{margin:0!important}
+.module-output{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--surface2);border-radius:15px;padding:13px;font-size:12px;max-height:340px;overflow:auto}
+.timer-face{font-size:clamp(44px,12vw,76px);font-weight:800;letter-spacing:-.07em;font-variant-numeric:tabular-nums;text-align:center;padding:18px 0}
+.module-tabs{display:flex;gap:7px;overflow:auto;margin:0 0 16px}
+.module-tabs button{border:1px solid var(--outline);border-radius:999px;background:transparent;color:var(--ink);padding:9px 13px;white-space:nowrap}
+.module-tabs button.active{background:var(--soft);border-color:transparent}
+.question-card{padding:16px;border:1px solid color-mix(in srgb,var(--outline) 18%,transparent);border-radius:18px;margin:10px 0;background:var(--surface)}
+.question-card h4{margin:0 0 12px}
+.answer-option{display:flex;align-items:center;gap:9px;padding:8px 0;font-size:13px}
+.answer-option input{width:auto}
+.result-score{font-size:32px;font-weight:850;letter-spacing:-.05em}
+@media(prefers-reduced-motion:no-preference){.module-card{transition:transform .2s,box-shadow .2s}.module-card:hover{transform:translateY(-2px);box-shadow:0 15px 38px #0002}}
+@media(max-width:560px){.module-heading{margin-top:8px}.module-grid{grid-template-columns:1fr}.module-card{padding:16px}}
 </style>
 </head>
 <body>
 <main class="app">
 <header class="top"><div class="brand"><div class="logo" aria-hidden="true">✦</div><div><div class="eyebrow">Personal workspace</div><h1>TaskBlasterPlus</h1></div></div><button class="icon-btn" id="themeToggle" aria-label="Toggle dark mode" title="Toggle theme">◐</button></header>
-<nav class="primary-nav" aria-label="Main navigation"><button class="nav-item active" data-filter="all"><span class="nav-icon">▦</span><span>All tasks</span></button><button class="nav-item" data-filter="today"><span class="nav-icon">◷</span><span>Today</span></button><button class="nav-item" data-filter="upcoming"><span class="nav-icon">▤</span><span>Upcoming</span></button><button class="nav-item" data-filter="overdue"><span class="nav-icon">!</span><span>Overdue</span></button><button class="nav-item" data-filter="completed"><span class="nav-icon">✓</span><span>Completed</span></button></nav>
-<div class="workspace-head"><div><h2 id="viewTitle">All tasks</h2><p id="todayLabel"></p></div><span class="pill"><span class="dot"></span><span id="connection">Connecting…</span></span></div>
+<nav class="primary-nav" aria-label="Main navigation">
+<button class="nav-item active" data-page="tasks"><span class="nav-icon">▦</span><span>Tasks</span></button>
+<button class="nav-item" data-page="quiz"><span class="nav-icon">☷</span><span>Quiz</span></button>
+<button class="nav-item" data-page="focus"><span class="nav-icon">◷</span><span>Focus</span></button>
+<button class="nav-item" data-page="tools"><span class="nav-icon">◉</span><span>Tools</span></button>
+<button class="nav-item" data-page="settings"><span class="nav-icon">⚙</span><span>Settings</span></button>
+</nav>
+<section id="taskView"><div class="workspace-head"><div><h2 id="viewTitle">All tasks</h2><p id="todayLabel"></p></div><span class="pill"><span class="dot"></span><span id="connection">Connecting…</span></span></div>
 <section class="stats" aria-label="Task summary"><div class="stat"><strong id="totalCount">0</strong><span>Total tasks</span></div><div class="stat"><strong id="openCount">0</strong><span>To do</span></div><div class="stat"><strong id="doneCount">0</strong><span>Completed</span></div></section>
 <div class="progress-wrap"><div class="progress-top"><span>Daily progress</span><span id="progressLabel">0 of 0 completed</span></div><div class="progress-track"><div class="progress-fill" id="progressFill"></div></div></div>
 <div class="section-head"><h3>Tasks</h3><button class="primary" id="addTask">＋ Add task</button></div>
 <div class="toolbar"><input class="search" id="search" type="search" placeholder="Search tasks…" aria-label="Search tasks"><select class="sort-select" id="sortTasks" aria-label="Sort tasks"><option value="due">Due date</option><option value="priority">Priority</option><option value="newest">Newest</option><option value="oldest">Oldest</option></select></div>
-<section class="task-list" id="taskList" aria-live="polite"></section>
-<div class="bridge" id="bridgeStatus"><span class="dot"></span><span>Starting local storage…</span></div>
+<nav class="filters" aria-label="Task filters"><button class="filter active" data-filter="all">All</button><button class="filter" data-filter="open">To do</button><button class="filter" data-filter="today">Today</button><button class="filter" data-filter="upcoming">Upcoming</button><button class="filter" data-filter="overdue">Overdue</button><button class="filter" data-filter="completed">Completed</button></nav><section class="task-list" id="taskList" aria-live="polite"></section>
+<div class="bridge" id="bridgeStatus"><span class="dot"></span><span>Starting local storage…</span></div></section>
+<section id="moduleView" hidden aria-live="polite"></section>
 </main>
 <div class="toast" id="toast" role="status"></div>
 <dialog id="taskDialog"><form class="dialog-body" id="taskForm"><div class="dialog-head"><h3 id="dialogTitle">New task</h3><button class="close" type="button" id="closeDialog" aria-label="Close">×</button></div>
@@ -76,6 +111,15 @@
   let filter = 'all';
   let sortMode = 'due';
   let toastTimer;
+  let currentPage = 'tasks';
+  let activeQuiz = null;
+  let activeTimer = null;
+  let timerTick = null;
+  let stopwatchStartedAt = null;
+  let stopwatchElapsed = 0;
+  let stopwatchTick = null;
+  let countdownDeadline = null;
+  let countdownRemaining = 300000;
 
   window.TaskBlasterBridgeReceive = (raw) => {
     let message;
@@ -215,6 +259,142 @@
     return value ? new Date(value + 'T12:00:00').toISOString() : null;
   }
 
+
+  async function getDoc(key) {
+    const response = await send('documents.get', {key});
+    if (!response.ok) throw new Error(response.error?.message || 'Could not read saved data.');
+    return response.result.value;
+  }
+  async function putDoc(key, value) {
+    const response = await send('documents.put', {key, value});
+    if (!response.ok) throw new Error(response.error?.message || 'Could not save data.');
+    return true;
+  }
+  function setPage(page) {
+    currentPage = page;
+    $('#taskView').hidden = page !== 'tasks';
+    $('#moduleView').hidden = page === 'tasks';
+    document.querySelectorAll('[data-page]').forEach(button => button.classList.toggle('active', button.dataset.page === page));
+    if (page !== 'tasks') renderModule(page);
+  }
+  function moduleHeader(title, subtitle) {
+    return '<div class="module-heading"><div><h2>'+escapeHtml(title)+'</h2><p>'+escapeHtml(subtitle)+'</p></div></div>';
+  }
+  async function renderModule(page) {
+    const host = $('#moduleView');
+    if (page === 'quiz') {
+      host.innerHTML = moduleHeader('Quiz studio','Turn your reviewer into a self-checking quiz. AI generation happens in the tool you choose.') +
+      '<div class="module-card"><h3>Create a quiz prompt</h3><form id="quizPromptForm" class="module-form">'+
+      '<label>Quiz title<input id="quizTitle" maxlength="120" required placeholder="e.g. AP Endterm Review"></label>'+
+      '<label>Reviewer or lesson notes<textarea id="quizSource" required placeholder="Paste your reviewer, lesson notes or textbook summary…"></textarea></label>'+
+      '<div class="module-grid"><label>Questions<select id="quizCount"><option>5</option><option selected>10</option><option>15</option><option>20</option></select></label>'+
+      '<label>Difficulty<select id="quizDifficulty"><option>Mixed</option><option>Easy</option><option>Medium</option><option>Hard</option></select></label>'+
+      '<label>Question types<select id="quizTypes"><option value="mixed">Mixed (choice, multiple select, true/false, short answer)</option><option value="choice">Multiple choice only</option><option value="tf">True/false only</option></select></label></div>'+
+      '<button class="primary" type="submit">Generate AI prompt</button></form><div id="quizPromptOutput"></div></div>'+
+      '<div class="module-card" style="margin-top:12px"><h3>Import AI response</h3><p>Paste the JSON response from your AI tool. The app validates the schema before saving anything.</p>'+
+      '<label class="module-form">AI response<textarea id="quizResponse" placeholder="Paste JSON here…"></textarea></label><div class="module-actions"><button class="primary" id="quizImport">Validate & preview</button></div><div id="quizPreview"></div></div>'+
+      '<div class="module-card" style="margin-top:12px"><h3>Saved quizzes</h3><div id="savedQuizzes" class="helper">Loading…</div></div>';
+      $('#quizPromptForm').addEventListener('submit', event => {
+        event.preventDefault();
+        const title=$('#quizTitle').value.trim(), source=$('#quizSource').value.trim();
+        const count=$('#quizCount').value, difficulty=$('#quizDifficulty').value, types=$('#quizTypes').value;
+        const schema = '{"schemaVersion":1,"title":"'+title.replace(/"/g,'\\"')+'","description":"Optional description","questions":[{"id":"q1","type":"single","prompt":"Question text","options":["A","B","C","D"],"answer":"A","points":1,"explanation":"Why A is correct."}]}';
+        const prompt='Create a '+count+'-question quiz titled "'+title+'". Difficulty: '+difficulty+'. Question formats: '+types+'. Use ONLY the source material below. Do not add outside facts. Preserve names, dates, definitions and key terminology. Make distractors plausible and ensure exactly one correct answer for single-choice questions. For short answers, provide acceptedAnswers. Assign 1 point per question unless otherwise useful. Return ONLY valid JSON matching this schema (no Markdown fences or commentary):\n'+schema+'\n\nSOURCE MATERIAL:\n'+source;
+        $('#quizPromptOutput').innerHTML='<div class="module-actions"><button class="secondary" id="copyQuizPrompt">Copy prompt</button></div><pre class="module-output" id="quizPromptText"></pre>';
+        $('#quizPromptText').textContent=prompt;
+        $('#copyQuizPrompt').onclick=()=>{navigator.clipboard?.writeText(prompt).then(()=>notify('Prompt copied')).catch(()=>notify('Select and copy the prompt below'));};
+      });
+      $('#quizImport').addEventListener('click', async () => {
+        try {
+          let raw=$('#quizResponse').value.trim().replace(/^\u0060\u0060\u0060(?:json)?\s*/i,'').replace(/\s*\u0060\u0060\u0060$/,'');
+          const parsed=JSON.parse(raw);
+          const checked=await send('quiz.validate',{quiz:parsed});
+          if(!checked.ok) throw new Error(checked.error?.message || 'Quiz validation failed.');
+          activeQuiz=checked.result.quiz;
+          $('#quizPreview').innerHTML='<h3>'+escapeHtml(activeQuiz.title)+'</h3><p class="helper">'+activeQuiz.questions.length+' validated questions. Nothing is saved until you confirm.</p><div id="quizPreviewQuestions"></div><button class="primary" id="saveQuiz">Save quiz</button>';
+          $('#quizPreviewQuestions').innerHTML=activeQuiz.questions.map((q,i)=>'<div class="question-card"><strong>'+(i+1)+'. '+escapeHtml(q.prompt)+'</strong><p class="helper">'+escapeHtml(q.type.replace('_',' '))+' · '+q.points+' pt</p></div>').join('');
+          $('#saveQuiz').onclick=async()=>{const id='quiz-'+Date.now();await putDoc('quiz.'+id,{...activeQuiz,id,createdAt:new Date().toISOString()});notify('Quiz saved');loadSavedQuizzes();};
+          notify('Quiz is valid. Review it before saving.');
+        } catch(error) { $('#quizPreview').innerHTML='<p style="color:var(--danger)">'+escapeHtml(error.message)+'</p>'; }
+      });
+      loadSavedQuizzes();
+    } else if (page === 'focus') {
+      host.innerHTML=moduleHeader('Focus','A simple Pomodoro timer with saved sessions.')+
+      '<div class="module-grid"><div class="module-card"><h3>Pomodoro</h3><div class="timer-face" id="focusClock">25:00</div><div class="module-form"><label>Focus minutes<input id="focusMinutes" type="number" min="1" max="180" value="25"></label><label>Break minutes<input id="breakMinutes" type="number" min="1" max="60" value="5"></label><label>Long break every<input id="longEvery" type="number" min="2" max="8" value="4"></label><label>Session label<input id="focusLabel" maxlength="100" placeholder="e.g. Science reviewer"></label></div><div class="module-actions"><button class="primary" id="focusStart">Start</button><button class="secondary" id="focusPause">Pause</button><button class="secondary" id="focusReset">Reset</button></div><p class="helper" id="focusStatus">Ready when you are.</p></div><div class="module-card"><h3>Recent focus sessions</h3><div id="focusHistory" class="helper">Loading…</div></div></div>';
+      initFocus();
+    } else if (page === 'tools') {
+      host.innerHTML=moduleHeader('Tools','Stopwatch, countdown and a local alarm list.')+
+      '<div class="module-grid"><div class="module-card"><h3>Stopwatch</h3><div class="timer-face" id="stopwatchFace">00:00.00</div><div class="module-actions"><button class="primary" id="swStart">Start</button><button class="secondary" id="swLap">Lap</button><button class="secondary" id="swReset">Reset</button></div><ol id="laps" class="helper"></ol></div>'+
+      '<div class="module-card"><h3>Countdown</h3><div class="timer-face" id="countdownFace">05:00</div><div class="module-form"><label>Minutes<input id="countdownMinutes" type="number" min="1" max="1440" value="5"></label></div><div class="module-actions"><button class="primary" id="cdStart">Start</button><button class="secondary" id="cdPause">Pause</button><button class="secondary" id="cdReset">Reset</button></div><p class="helper" id="countdownStatus">Ready.</p></div>'+
+      '<div class="module-card"><h3>Alarms</h3><p>Alarms are stored locally. Background delivery and guaranteed ringing are not enabled in this build yet.</p><form id="alarmForm" class="module-form"><label>Time<input id="alarmTime" type="time" required></label><label>Label<input id="alarmLabel" maxlength="80" placeholder="Wake up"></label><label><span>Repeat</span><select id="alarmRepeat"><option value="once">Once</option><option value="daily">Every day</option><option value="weekdays">Weekdays</option></select></label><button class="primary" type="submit">Add alarm</button></form><div id="alarmList" class="helper"></div></div></div>';
+      initTools();
+    } else if (page === 'settings') {
+      host.innerHTML=moduleHeader('Settings','Personalize your workspace and manage your data.')+
+      '<div class="module-grid"><div class="module-card"><h3>Appearance</h3><label class="module-form">Theme<select id="themeSetting"><option value="system">System default</option><option value="light">Light</option><option value="dark">Dark</option></select></label><div class="module-actions"><button class="primary" id="saveTheme">Save appearance</button></div></div>'+
+      '<div class="module-card"><h3>Backup & restore</h3><p>Export tasks and module data as a JSON backup. Restore replaces the current workspace after validation.</p><div class="module-actions"><button class="primary" id="exportBackup">Export backup</button><label class="secondary" style="cursor:pointer">Restore JSON<input id="restoreBackup" type="file" accept="application/json,.json" hidden></label></div><p class="helper" id="backupStatus"></p></div>'+
+      '<div class="module-card"><h3>Keyboard shortcuts</h3><p><b>N</b> New task · <b>/</b> Search · <b>Esc</b> Close dialogs.</p></div><div class="module-card"><h3>About</h3><p>TaskBlasterPlus · Offline-first productivity workspace.</p><p class="helper">Some OS integrations such as guaranteed background alarms and biometric lock are not available yet.</p></div></div>';
+      const savedTheme=await getDoc('settings.theme').catch(()=>null);
+      $('#themeSetting').value=savedTheme||'system';
+      $('#saveTheme').onclick=async()=>{const value=$('#themeSetting').value;await putDoc('settings.theme',value);document.documentElement.dataset.theme=value==='dark'?'dark':'light';notify('Appearance saved');};
+      $('#exportBackup').onclick=async()=>{try{const reply=await send('workspace.export');if(!reply.ok)throw new Error(reply.error.message);const blob=new Blob([JSON.stringify(reply.result,null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='taskblasterplus-backup.json';a.click();URL.revokeObjectURL(url);$('#backupStatus').textContent='Backup exported.';}catch(e){$('#backupStatus').textContent=e.message;}};
+      $('#restoreBackup').onchange=async event=>{const file=event.target.files[0];if(!file)return;try{const data=JSON.parse(await file.text());if(!confirm('Restore this backup? Current tasks and module data will be replaced.'))return;const reply=await send('workspace.import',{backup:data});if(!reply.ok)throw new Error(reply.error.message);await refresh();$('#backupStatus').textContent='Backup restored.';notify('Workspace restored');}catch(e){$('#backupStatus').textContent=e.message;}};
+    }
+  }
+  async function loadSavedQuizzes() {
+    const host=$('#savedQuizzes'); if(!host)return;
+    try {
+      const docs=await send('documents.list',{prefix:'quiz.'});
+      if(!docs.ok)throw new Error(docs.error.message);
+      const entries=Object.entries(docs.result.documents||{});
+      host.innerHTML=entries.length?entries.map(([key,q])=>'<div class="question-card"><strong>'+escapeHtml(q.title||'Untitled quiz')+'</strong><p class="helper">'+(q.questions?.length||0)+' questions</p><div class="module-actions"><button class="primary" data-quiz="'+escapeHtml(key)+'">Take quiz</button><button class="secondary" data-delete-quiz="'+escapeHtml(key)+'">Delete</button></div></div>').join(''):'No saved quizzes yet.';
+      host.querySelectorAll('[data-delete-quiz]').forEach(btn=>btn.onclick=async()=>{await send('documents.delete',{key:btn.dataset.deleteQuiz});loadSavedQuizzes();notify('Quiz deleted');});
+      host.querySelectorAll('[data-quiz]').forEach(btn=>btn.onclick=async()=>{const q=await getDoc(btn.dataset.quiz);showQuizAttempt(q);});
+    } catch(e){host.textContent=e.message;}
+  }
+  function showQuizAttempt(quiz) {
+    const host=$('#moduleView');
+    host.innerHTML=moduleHeader(quiz.title,'Take the quiz. Results are graded locally.')+'<form id="takeQuizForm"><div id="takeQuizQuestions"></div><button class="primary" type="submit">Submit answers</button></form><div id="quizResults"></div>';
+    $('#takeQuizQuestions').innerHTML=quiz.questions.map((q,i)=>{
+      let control='';
+      if(q.type==='single'||q.type==='true_false'){const options=q.type==='true_false'?['true','false']:q.options;control=options.map((o,j)=>'<label class="answer-option"><input type="radio" name="q'+i+'" value="'+escapeHtml(o)+'" required> '+escapeHtml(o)+'</label>').join('');}
+      else if(q.type==='multiple'){control=q.options.map(o=>'<label class="answer-option"><input type="checkbox" name="q'+i+'" value="'+escapeHtml(o)+'"> '+escapeHtml(o)+'</label>').join('');}
+      else control='<input name="q'+i+'" placeholder="Your answer" required>';
+      return '<div class="question-card"><h4>'+(i+1)+'. '+escapeHtml(q.prompt)+'</h4>'+control+'</div>';
+    }).join('');
+    $('#takeQuizForm').onsubmit=async event=>{event.preventDefault();let earned=0,total=0;const review=[];quiz.questions.forEach((q,i)=>{const els=[...document.querySelectorAll('[name="q'+i+'"]')];const values=els.filter(el=>el.checked).map(el=>el.value);const actual=q.type==='multiple'?values:(values[0]??els[0]?.value??'');const norm=x=>String(x).trim().toLowerCase();let correct=q.type==='multiple'?Array.isArray(q.answer)&&actual.length===q.answer.length&&actual.every(v=>q.answer.some(a=>norm(a)===norm(v))):q.type==='short_answer'?q.acceptedAnswers.some(a=>norm(a)===norm(actual)):q.type==='true_false'?String(q.answer)===String(actual):norm(q.answer)===norm(actual);total+=q.points;if(correct)earned+=q.points;review.push({questionId:q.id,answer:actual,correct,points:q.points});});const attempt={takenAt:new Date().toISOString(),earned,total,answers:review};const key='quizAttempts.'+quiz.id;const old=await getDoc(key).catch(()=>[]);await putDoc(key,[...(Array.isArray(old)?old:[]),attempt]);$('#quizResults').innerHTML='<div class="module-card" style="margin-top:14px"><div class="result-score">'+earned+' / '+total+'</div><p>'+Math.round(earned/total*100)+'% score</p>'+review.map((r,i)=>'<p>'+(r.correct?'✓':'✕')+' '+escapeHtml(quiz.questions[i].prompt)+'</p>'+(quiz.questions[i].explanation?'<p class="helper">'+escapeHtml(quiz.questions[i].explanation)+'</p>':'')).join('')+'<button class="primary" id="retryQuiz">Retry</button></div>';$('#retryQuiz').onclick=()=>showQuizAttempt(quiz);};
+  }
+  async function initFocus() {
+    const cfg=await getDoc('focus.state').catch(()=>null)||{};
+    let mode=cfg.mode||'focus', endAt=cfg.endAt||null, paused=!!cfg.paused, remaining=cfg.remaining||1500000, cycle=cfg.cycle||0;
+    $('#focusMinutes').value=cfg.focusMinutes||25;$('#breakMinutes').value=cfg.breakMinutes||5;$('#longEvery').value=cfg.longEvery||4;
+    const persist=()=>putDoc('focus.state',{mode,endAt,paused,remaining,cycle,focusMinutes:+$('#focusMinutes').value,breakMinutes:+$('#breakMinutes').value,longEvery:+$('#longEvery').value,label:$('#focusLabel').value});
+    const draw=()=>{const ms=paused?remaining:Math.max(0,new Date(endAt||0).getTime()-Date.now());$('#focusClock').textContent=formatClock(ms);if(!paused&&ms<=0){paused=true;remaining=0;persist();$('#focusStatus').textContent='Session complete. Take a break or start another focus block.';clearInterval(timerTick);}};
+    if(endAt&&!paused){remaining=Math.max(0,new Date(endAt).getTime()-Date.now());if(remaining===0)paused=true;}
+    draw();timerTick=setInterval(draw,250);
+    $('#focusStart').onclick=async()=>{if(paused||!endAt){if(!endAt||remaining<=0)remaining=(mode==='focus'?+$('#focusMinutes').value:+$('#breakMinutes').value)*60000;endAt=new Date(Date.now()+remaining).toISOString();paused=false;}await persist();$('#focusStatus').textContent='Timer running';draw();};
+    $('#focusPause').onclick=async()=>{if(!paused&&endAt)remaining=Math.max(0,new Date(endAt).getTime()-Date.now());paused=true;await persist();draw();$('#focusStatus').textContent='Paused';};
+    $('#focusReset').onclick=async()=>{paused=true;endAt=null;remaining=+$('#focusMinutes').value*60000;await persist();draw();$('#focusStatus').textContent='Reset';};
+    const hist=await getDoc('focus.history').catch(()=>[]);$('#focusHistory').textContent=(hist||[]).slice(-8).reverse().map(x=>new Date(x.at).toLocaleString()+' · '+x.minutes+' min').join('\n')||'No sessions yet.';
+  }
+  function formatClock(ms){const sec=Math.max(0,Math.ceil(ms/1000));return String(Math.floor(sec/60)).padStart(2,'0')+':'+String(sec%60).padStart(2,'0');}
+  function initTools(){
+    let laps=[];
+    const drawSw=()=>{const ms=stopwatchElapsed+(stopwatchStartedAt?Date.now()-stopwatchStartedAt:0);const cs=Math.floor(ms/10)%100,sec=Math.floor(ms/1000)%60,min=Math.floor(ms/60000);$('#stopwatchFace').textContent=String(min).padStart(2,'0')+':'+String(sec).padStart(2,'0')+'.'+String(cs).padStart(2,'0');};
+    drawSw();
+    $('#swStart').onclick=()=>{if(stopwatchStartedAt){stopwatchElapsed+=Date.now()-stopwatchStartedAt;stopwatchStartedAt=null;clearInterval(stopwatchTick);$('#swStart').textContent='Resume';}else{stopwatchStartedAt=Date.now();stopwatchTick=setInterval(drawSw,40);$('#swStart').textContent='Pause';}};
+    $('#swLap').onclick=()=>{const ms=stopwatchElapsed+(stopwatchStartedAt?Date.now()-stopwatchStartedAt:0);laps.push(ms);$('#laps').innerHTML=laps.map((v,i)=>'<li>Lap '+(i+1)+': '+formatClock(v)+'</li>').join('');};
+    $('#swReset').onclick=()=>{stopwatchElapsed=0;stopwatchStartedAt=null;laps=[];clearInterval(stopwatchTick);$('#swStart').textContent='Start';$('#laps').innerHTML='';drawSw();};
+    const drawCd=()=>{const ms=countdownDeadline?Math.max(0,countdownDeadline-Date.now()):countdownRemaining;$('#countdownFace').textContent=formatClock(ms);if(countdownDeadline&&ms===0){countdownDeadline=null;countdownRemaining=0;$('#countdownStatus').textContent='Countdown complete';clearInterval(timerTick);notify('Countdown complete');}};
+    $('#cdStart').onclick=()=>{if(!countdownDeadline){if(countdownRemaining<=0)countdownRemaining=+$('#countdownMinutes').value*60000;countdownDeadline=Date.now()+countdownRemaining;timerTick=setInterval(drawCd,250);}$('#countdownStatus').textContent='Running';};
+    $('#cdPause').onclick=()=>{if(countdownDeadline){countdownRemaining=Math.max(0,countdownDeadline-Date.now());countdownDeadline=null;clearInterval(timerTick);}$('#countdownStatus').textContent='Paused';drawCd();};
+    $('#cdReset').onclick=()=>{countdownDeadline=null;countdownRemaining=+$('#countdownMinutes').value*60000;clearInterval(timerTick);drawCd();$('#countdownStatus').textContent='Reset';};
+    $('#countdownMinutes').onchange=()=>{if(!countdownDeadline){countdownRemaining=Math.max(1,+$('#countdownMinutes').value)*60000;drawCd();}};
+    drawCd();loadAlarms();
+    $('#alarmForm').onsubmit=async event=>{event.preventDefault();const list=await getDoc('alarms.list').catch(()=>[]);list.push({id:'alarm-'+Date.now(),time:$('#alarmTime').value,label:$('#alarmLabel').value,repeat:$('#alarmRepeat').value,enabled:true});await putDoc('alarms.list',list);event.target.reset();loadAlarms();};
+  }
+  async function loadAlarms(){const host=$('#alarmList');if(!host)return;const alarms=await getDoc('alarms.list').catch(()=>[]);host.innerHTML=(alarms||[]).map(a=>'<div class="question-card"><b>'+escapeHtml(a.time)+'</b> · '+escapeHtml(a.label||'Alarm')+' <span class="helper">('+escapeHtml(a.repeat)+')</span> <button class="mini" data-remove-alarm="'+escapeHtml(a.id)+'">×</button></div>').join('')||'No alarms saved.';host.querySelectorAll('[data-remove-alarm]').forEach(b=>b.onclick=async()=>{const next=alarms.filter(a=>a.id!==b.dataset.removeAlarm);await putDoc('alarms.list',next);loadAlarms();});}
+
+  document.querySelectorAll('[data-page]').forEach(button => button.addEventListener('click',()=>setPage(button.dataset.page)));
   $('#addTask').addEventListener('click', () => openEditor(null));
   $('#closeDialog').addEventListener('click', () => dialog.close());
   $('#cancelDialog').addEventListener('click', () => dialog.close());
