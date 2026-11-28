@@ -80,6 +80,53 @@ void main() {
     expect(await repository.getAll(), isEmpty);
   });
 
+
+  test('persists validated task tags', () async {
+    final task = await repository.create(title: 'Review', tags: ['School', 'AP']);
+    await repository.close();
+    repository = await TaskRepository.openAt(
+      factory: databaseFactoryFfi,
+      path: databasePath,
+    );
+    expect((await repository.getAll()).single.tags, ['School', 'AP']);
+    await expectLater(
+      repository.create(title: 'Bad tags', tags: List.filled(11, 'tag')),
+      throwsArgumentError,
+    );
+    expect(task.tags, ['School', 'AP']);
+  });
+
+  test('stores module documents and safely snapshots before restore', () async {
+    final task = await repository.create(title: 'Original');
+    await repository.putDocument('settings.theme', 'dark');
+    final backup = await repository.exportWorkspace();
+
+    await repository.update(
+      id: task.id,
+      title: 'Changed after backup',
+      notes: '',
+      priority: TaskPriority.normal,
+    );
+    await repository.putDocument('settings.theme', 'light');
+    await repository.importWorkspace(backup);
+
+    expect((await repository.getAll()).single.title, 'Original');
+    expect(await repository.getDocument('settings.theme'), 'dark');
+
+    await repository.rollbackWorkspace();
+    expect((await repository.getAll()).single.title, 'Changed after backup');
+    expect(await repository.getDocument('settings.theme'), 'light');
+  });
+
+  test('rejects invalid backup without replacing current data', () async {
+    await repository.create(title: 'Keep me');
+    await expectLater(
+      repository.importWorkspace({'schemaVersion': 999, 'tasks': [], 'documents': {}}),
+      throwsFormatException,
+    );
+    expect((await repository.getAll()).single.title, 'Keep me');
+  });
+
   test('imports the previous JSON save into SQLite', () async {
     final timestamp = DateTime.utc(2026, 11, 28).toIso8601String();
     final legacyFile = File('${directory.path}/tasks-v1.json');
