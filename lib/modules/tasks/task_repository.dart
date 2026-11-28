@@ -1,0 +1,139 @@
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:path_provider/path_provider.dart';
+
+import 'task.dart';
+
+class TaskRepository {
+  TaskRepository(this._file);
+
+  final File _file;
+
+  static Future<TaskRepository> openDefault() async {
+    final directory = await getApplicationSupportDirectory();
+    await directory.create(recursive: true);
+    return TaskRepository(File('${directory.path}/tasks-v1.json'));
+  }
+
+  Future<List<Task>> getAll() async {
+    if (!await _file.exists()) return <Task>[];
+    final source = await _file.readAsString();
+    if (source.trim().isEmpty) return <Task>[];
+
+    final decoded = jsonDecode(source);
+    if (decoded is! Map<String, dynamic> || decoded['schemaVersion'] != 1 ||
+        decoded['tasks'] is! List) {
+      throw const FormatException('Saved task data has an unsupported format.');
+    }
+
+    final tasks = <Task>[];
+    final ids = <String>{};
+    for (final item in decoded['tasks'] as List) {
+      if (item is! Map<String, dynamic>) {
+        throw const FormatException('Saved task data contains an invalid task.');
+      }
+      final task = Task.fromJson(item);
+      if (!ids.add(task.id)) {
+        throw const FormatException('Saved task data contains duplicate IDs.');
+      }
+      tasks.add(task);
+    }
+    tasks.sort((a, b) {
+      if (a.isCompleted != b.isCompleted) return a.isCompleted ? 1 : -1;
+      if (a.dueAt == null && b.dueAt != null) return 1;
+      if (a.dueAt != null && b.dueAt == null) return -1;
+      final dueOrder = a.dueAt?.compareTo(b.dueAt!) ?? 0;
+      return dueOrder != 0 ? dueOrder : b.createdAt.compareTo(a.createdAt);
+    });
+    return tasks;
+  }
+
+  Future<Task> create({
+    required String title,
+    String notes = '',
+    TaskPriority priority = TaskPriority.normal,
+    DateTime? dueAt,
+  }) async {
+    final cleanTitle = title.trim();
+    if (cleanTitle.isEmpty || cleanTitle.length > 160) {
+      throw ArgumentError('Task title must contain 1 to 160 characters.');
+    }
+    if (notes.length > 5000) throw ArgumentError('Notes cannot exceed 5000 characters.');
+
+    final now = DateTime.now().toUtc();
+    final task = Task(
+      id: 'task-${now.microsecondsSinceEpoch}',
+      title: cleanTitle,
+      notes: notes.trim(),
+      priority: priority,
+      createdAt: now,
+      updatedAt: now,
+      dueAt: dueAt?.toUtc(),
+      isCompleted: false,
+    );
+    final tasks = await getAll();
+    tasks.add(task);
+    await _save(tasks);
+    return task;
+  }
+
+  Future<Task> update({
+    required String id,
+    required String title,
+    required String notes,
+    required TaskPriority priority,
+    DateTime? dueAt,
+  }) async {
+    final cleanTitle = title.trim();
+    if (cleanTitle.isEmpty || cleanTitle.length > 160) {
+      throw ArgumentError('Task title must contain 1 to 160 characters.');
+    }
+    if (notes.length > 5000) throw ArgumentError('Notes cannot exceed 5000 characters.');
+
+    final tasks = await getAll();
+    final index = tasks.indexWhere((task) => task.id == id);
+    if (index < 0) throw StateError('Task not found.');
+    final updated = tasks[index].copyWith(
+      title: cleanTitle,
+      notes: notes.trim(),
+      priority: priority,
+      dueAt: dueAt?.toUtc(),
+      clearDueAt: dueAt == null,
+      updatedAt: DateTime.now().toUtc(),
+    );
+    tasks[index] = updated;
+    await _save(tasks);
+    return updated;
+  }
+
+  Future<Task> setCompleted(String id, bool completed) async {
+    final tasks = await getAll();
+    final index = tasks.indexWhere((task) => task.id == id);
+    if (index < 0) throw StateError('Task not found.');
+    final updated = tasks[index].copyWith(
+      isCompleted: completed,
+      updatedAt: DateTime.now().toUtc(),
+    );
+    tasks[index] = updated;
+    await _save(tasks);
+    return updated;
+  }
+
+  Future<void> delete(String id) async {
+    final tasks = await getAll();
+    final count = tasks.length;
+    tasks.removeWhere((task) => task.id == id);
+    if (tasks.length == count) throw StateError('Task not found.');
+    await _save(tasks);
+  }
+
+  Future<void> _save(List<Task> tasks) async {
+    await _file.parent.create(recursive: true);
+    final content = const JsonEncoder.withIndent('  ').convert({
+      'schemaVersion': 1,
+      'tasks': tasks.map((task) => task.toJson()).toList(),
+    });
+    await _file.writeAsString(content, flush: true);
+  }
+}
