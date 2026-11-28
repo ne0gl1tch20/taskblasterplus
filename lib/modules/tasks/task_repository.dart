@@ -604,7 +604,8 @@ class TaskRepository {
         if (encoded.length > 2 * 1024 * 1024) throw const FormatException('Backup contains a module record larger than 2 MB.');
         importedDocuments[key] = encoded;
       }
-      final importedCategories = <String>{'General'};
+      final importedHistory = _parseHistory(value['history']);
+      final importedCategories = <String, String>{'general': 'General'};
       final rawCategories = value['categories'];
       if (rawCategories != null) {
         if (rawCategories is! List || rawCategories.length > 100 || rawCategories.any((item) => item is! String)) {
@@ -612,10 +613,10 @@ class TaskRepository {
         }
         for (final item in rawCategories.cast<String>()) {
           _validateCategory(item);
-          importedCategories.add(item.trim());
+          importedCategories.putIfAbsent(item.trim().toLowerCase(), () => item.trim());
         }
       }
-      for (final task in importedTasks) importedCategories.add(task.category);
+      for (final task in importedTasks) importedCategories.putIfAbsent(task.category.toLowerCase(), () => task.category);
       await _database.transaction((transaction) async {
         final currentTasks = await transaction.query('tasks');
         final currentDocuments = await transaction.query('app_documents');
@@ -624,6 +625,12 @@ class TaskRepository {
           'exportedAt': DateTime.now().toUtc().toIso8601String(),
           'tasks': currentTasks.map((row) => _taskFromRow(row).toJson()).toList(),
           'categories': (await transaction.query('categories', columns: ['name'])).map((row) => row['name']).toList(),
+          'history': (await transaction.query('task_history', orderBy: 'id ASC')).map((row) => {
+            'taskId': row['task_id'],
+            'action': row['action'],
+            'snapshot': jsonDecode(row['snapshot_json'] as String),
+            'createdAt': row['created_at'],
+          }).toList(),
           'documents': {
             for (final row in currentDocuments)
               if (!(row['key'] as String).startsWith('app_lock.'))
@@ -638,11 +645,20 @@ class TaskRepository {
         await transaction.delete('tasks');
         await transaction.delete('app_documents');
         await transaction.delete('categories');
+        await transaction.delete('task_history');
         for (final name in importedCategories.values) {
           await transaction.insert('categories', {'name': name, 'created_at': DateTime.now().toUtc().toIso8601String()});
         }
         for (final task in importedTasks) {
           await transaction.insert('tasks', _rowFromTask(task));
+        }
+        for (final entry in importedHistory) {
+          await transaction.insert('task_history', {
+            'task_id': entry['taskId'],
+            'action': entry['action'],
+            'snapshot_json': jsonEncode(entry['snapshot']),
+            'created_at': entry['createdAt'],
+          });
         }
         for (final entry in importedDocuments.entries) {
           await transaction.insert('app_documents', {
@@ -653,6 +669,33 @@ class TaskRepository {
         }
       });
     });
+  }
+
+  static List<Map<String, Object?>> _parseHistory(Object? value) {
+    if (value == null) return [];
+    if (value is! List || value.length > 2000) {
+      throw const FormatException('Backup task history is invalid.');
+    }
+    final result = <Map<String, Object?>>[];
+    for (final item in value) {
+      if (item is! Map<String, dynamic> ||
+          item['taskId'] is! String ||
+          item['action'] is! String ||
+          !['created', 'updated', 'completed', 'reopened', 'deleted'].contains(item['action']) ||
+          item['snapshot'] is! Map<String, dynamic> ||
+          item['createdAt'] is! String ||
+          DateTime.tryParse(item['createdAt'] as String) == null) {
+        throw const FormatException('Backup contains an invalid task history record.');
+      }
+      Task.fromJson(item['snapshot'] as Map<String, dynamic>);
+      result.add({
+        'taskId': item['taskId'] as String,
+        'action': item['action'] as String,
+        'snapshot': item['snapshot'],
+        'createdAt': item['createdAt'] as String,
+      });
+    }
+    return result;
   }
 
   static void _validateDocumentKey(String key) {
