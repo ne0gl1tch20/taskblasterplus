@@ -35,6 +35,8 @@ jobs:
   windows:
     name: Build Windows debug package
     runs-on: windows-latest
+    env:
+      CXXFLAGS: /D_SILENCE_EXPERIMENTAL_COROUTINE_DEPRECATION_WARNINGS
     steps:
       - uses: actions/checkout@v4
       - uses: subosito/flutter-action@v2
