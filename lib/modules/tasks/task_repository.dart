@@ -370,7 +370,12 @@ class TaskRepository {
           'name': newName.trim(),
           'created_at': DateTime.now().toUtc().toIso8601String(),
         });
-        await transaction.update('tasks', {'category': newName.trim()}, where: 'category = ?', whereArgs: [oldName]);
+        final affected = await transaction.query('tasks', where: 'category = ?', whereArgs: [oldName]);
+        for (final row in affected) {
+          final updated = _taskFromRow(row).copyWith(category: newName.trim(), updatedAt: DateTime.now().toUtc());
+          await transaction.update('tasks', _rowFromTask(updated), where: 'id = ?', whereArgs: [updated.id]);
+          await _recordHistory(transaction, updated, 'updated');
+        }
         await transaction.delete('categories', where: 'name = ?', whereArgs: [oldName]);
       });
     });
@@ -384,7 +389,12 @@ class TaskRepository {
       await _database.transaction((transaction) async {
         final rows = await transaction.query('categories', where: 'name = ?', whereArgs: [name], limit: 1);
         if (rows.isEmpty) throw StateError('Category not found.');
-        await transaction.update('tasks', {'category': 'General'}, where: 'category = ?', whereArgs: [name]);
+        final affected = await transaction.query('tasks', where: 'category = ?', whereArgs: [name]);
+        for (final row in affected) {
+          final updated = _taskFromRow(row).copyWith(category: 'General', updatedAt: DateTime.now().toUtc());
+          await transaction.update('tasks', _rowFromTask(updated), where: 'id = ?', whereArgs: [updated.id]);
+          await _recordHistory(transaction, updated, 'updated');
+        }
         await transaction.delete('categories', where: 'name = ?', whereArgs: [name]);
       });
     });
