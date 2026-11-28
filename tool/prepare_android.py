@@ -38,12 +38,6 @@ receivers = """
 """
 if "ScheduledNotificationReceiver" not in xml:
     xml = xml.replace("</application>", receivers + "\n    </application>", 1)
-if "ActionBroadcastReceiver" not in xml:
-    xml = xml.replace(
-        "</application>",
-        '        <receiver android:exported="false" android:name="com.dexterous.flutterlocalnotifications.ActionBroadcastReceiver" />\n    </application>',
-        1,
-    )
 manifest.write_text(xml, encoding="utf-8")
 
 gradle = android / "app" / "build.gradle.kts"
@@ -54,7 +48,7 @@ if not gradle.exists():
 text = gradle.read_text(encoding="utf-8")
 text = re.sub(r"compileSdk\s*(?:=\s*)?flutter\.compileSdkVersion", "compileSdk = 36" if gradle.suffix == ".kts" else "compileSdk 36", text)
 if "compileSdk = 36" not in text and "compileSdk 36" not in text:
-    raise SystemExit("Could not set Android compileSdk to 37")
+    raise SystemExit("Could not set Android compileSdk to 36")
 
 def patch_block(source, header, insertion):
     start = source.find(header)
