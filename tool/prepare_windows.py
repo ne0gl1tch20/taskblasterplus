@@ -11,7 +11,7 @@ if definition not in source:
     anchor = "project(runner LANGUAGES CXX)"
     if anchor not in source:
         raise SystemExit("Could not find the Windows CMake project declaration")
-    source = source.replace(anchor, anchor + "\\n" + definition, 1)
+    source = source.replace(anchor, anchor + "\n" + definition, 1)
     cmake.write_text(source, encoding="utf-8")
 
 print("Applied MSVC compatibility definition for the Windows Hello plugin.")
