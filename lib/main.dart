@@ -4,6 +4,7 @@ import 'dart:io';
 import 'dart:math';
 
 import 'package:material_ui/material_ui.dart';
+import 'package:flutter/foundation.dart';
 import 'package:crypto/crypto.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter/services.dart';
@@ -260,6 +261,7 @@ class _AppHostState extends State<AppHost> {
             'message': 'Dart bridge connected',
             'platform': Platform.isAndroid ? 'android' : 'windows',
             'protocolVersion': 1,
+            'isDebugBuild': kDebugMode,
           };
           break;
         case 'tasks.list':
