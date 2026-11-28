@@ -50,7 +50,7 @@ class TaskRepository {
     final database = await factory.openDatabase(
       path,
       options: OpenDatabaseOptions(
-        version: 3,
+        version: 4,
         onCreate: (db, version) async {
           await db.execute('''
             CREATE TABLE tasks (
@@ -62,6 +62,7 @@ class TaskRepository {
               updated_at TEXT NOT NULL,
               due_at TEXT,
               tags_json TEXT NOT NULL DEFAULT '[]',
+              category TEXT NOT NULL DEFAULT 'General',
               is_completed INTEGER NOT NULL DEFAULT 0 CHECK(is_completed IN (0, 1))
             )
           ''');
@@ -75,6 +76,23 @@ class TaskRepository {
               updated_at TEXT NOT NULL
             )
           ''');
+          await db.execute('''
+            CREATE TABLE categories (
+              name TEXT PRIMARY KEY COLLATE NOCASE NOT NULL,
+              created_at TEXT NOT NULL
+            )
+          ''');
+          await db.insert('categories', {'name': 'General', 'created_at': DateTime.now().toUtc().toIso8601String()});
+          await db.execute('''
+            CREATE TABLE task_history (
+              id INTEGER PRIMARY KEY AUTOINCREMENT,
+              task_id TEXT NOT NULL,
+              action TEXT NOT NULL,
+              snapshot_json TEXT NOT NULL,
+              created_at TEXT NOT NULL
+            )
+          ''');
+          await db.execute('CREATE INDEX task_history_task_idx ON task_history(task_id, id DESC)');
           await db.execute('''
             CREATE TABLE app_meta (
               key TEXT PRIMARY KEY NOT NULL,
@@ -94,6 +112,26 @@ class TaskRepository {
           }
           if (oldVersion < 3) {
             await db.execute("ALTER TABLE tasks ADD COLUMN tags_json TEXT NOT NULL DEFAULT '[]'");
+          }
+          if (oldVersion < 4) {
+            await db.execute("ALTER TABLE tasks ADD COLUMN category TEXT NOT NULL DEFAULT 'General'");
+            await db.execute('''
+              CREATE TABLE categories (
+                name TEXT PRIMARY KEY COLLATE NOCASE NOT NULL,
+                created_at TEXT NOT NULL
+              )
+            ''');
+            await db.insert('categories', {'name': 'General', 'created_at': DateTime.now().toUtc().toIso8601String()});
+            await db.execute('''
+              CREATE TABLE task_history (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                task_id TEXT NOT NULL,
+                action TEXT NOT NULL,
+                snapshot_json TEXT NOT NULL,
+                created_at TEXT NOT NULL
+              )
+            ''');
+            await db.execute('CREATE INDEX task_history_task_idx ON task_history(task_id, id DESC)');
           }
         },
       ),
@@ -185,6 +223,7 @@ class TaskRepository {
     TaskPriority priority = TaskPriority.normal,
     DateTime? dueAt,
     List<String> tags = const [],
+    String category = 'General',
   }) {
     return _serialize(() async {
       final cleanTitle = title.trim();
@@ -192,6 +231,7 @@ class TaskRepository {
         throw ArgumentError('Task title must contain 1 to 160 characters.');
       }
       _validateTags(tags);
+      _validateCategory(category);
       if (notes.length > 5000) {
         throw ArgumentError('Notes cannot exceed 5000 characters.');
       }
@@ -215,8 +255,13 @@ class TaskRepository {
         dueAt: dueAt?.toUtc(),
         isCompleted: false,
         tags: tags,
+        category: category.trim(),
       );
-      await _database.insert('tasks', _rowFromTask(task));
+      await _database.transaction((transaction) async {
+        await _ensureCategory(transaction, task.category);
+        await transaction.insert('tasks', _rowFromTask(task));
+        await _recordHistory(transaction, task, 'created');
+      });
       return task;
     });
   }
@@ -228,6 +273,7 @@ class TaskRepository {
     required TaskPriority priority,
     DateTime? dueAt,
     List<String> tags = const [],
+    String category = 'General',
   }) {
     return _serialize(() async {
       final cleanTitle = title.trim();
@@ -235,6 +281,7 @@ class TaskRepository {
         throw ArgumentError('Task title must contain 1 to 160 characters.');
       }
       _validateTags(tags);
+      _validateCategory(category);
       if (notes.length > 5000) {
         throw ArgumentError('Notes cannot exceed 5000 characters.');
       }
@@ -248,14 +295,14 @@ class TaskRepository {
         dueAt: dueAt?.toUtc(),
         clearDueAt: dueAt == null,
         tags: tags,
+        category: category.trim(),
         updatedAt: DateTime.now().toUtc(),
       );
-      await _database.update(
-        'tasks',
-        _rowFromTask(updated),
-        where: 'id = ?',
-        whereArgs: [id],
-      );
+      await _database.transaction((transaction) async {
+        await _ensureCategory(transaction, updated.category);
+        await transaction.update('tasks', _rowFromTask(updated), where: 'id = ?', whereArgs: [id]);
+        await _recordHistory(transaction, updated, 'updated');
+      });
       return updated;
     });
   }
@@ -268,23 +315,116 @@ class TaskRepository {
         isCompleted: completed,
         updatedAt: DateTime.now().toUtc(),
       );
-      await _database.update(
-        'tasks',
-        _rowFromTask(updated),
-        where: 'id = ?',
-        whereArgs: [id],
-      );
+      await _database.transaction((transaction) async {
+        await transaction.update('tasks', _rowFromTask(updated), where: 'id = ?', whereArgs: [id]);
+        await _recordHistory(transaction, updated, completed ? 'completed' : 'reopened');
+      });
       return updated;
     });
   }
 
   Future<void> delete(String id) {
     return _serialize(() async {
-      final count = await _database.delete('tasks', where: 'id = ?', whereArgs: [id]);
-      if (count == 0) throw StateError('Task not found.');
+      await _database.transaction((transaction) async {
+        final rows = await transaction.query('tasks', where: 'id = ?', whereArgs: [id], limit: 1);
+        if (rows.isEmpty) throw StateError('Task not found.');
+        final task = _taskFromRow(rows.single);
+        await _recordHistory(transaction, task, 'deleted');
+        await transaction.delete('tasks', where: 'id = ?', whereArgs: [id]);
+      });
     });
   }
 
+
+  Future<List<String>> listCategories() async {
+    await _writeQueue;
+    final rows = await _database.query('categories', columns: ['name'], orderBy: 'name COLLATE NOCASE ASC');
+    return rows.map((row) => row['name'] as String).toList(growable: false);
+  }
+
+  Future<void> createCategory(String name) {
+    return _serialize(() async {
+      _validateCategory(name);
+      await _database.insert('categories', {
+        'name': name.trim(),
+        'created_at': DateTime.now().toUtc().toIso8601String(),
+      });
+    });
+  }
+
+  Future<void> renameCategory(String oldName, String newName) {
+    return _serialize(() async {
+      _validateCategory(newName);
+      if (oldName.toLowerCase() == 'general') {
+        throw ArgumentError('The General category is reserved and cannot be renamed.');
+      }
+      await _database.transaction((transaction) async {
+        final rows = await transaction.query('categories', where: 'name = ?', whereArgs: [oldName], limit: 1);
+        if (rows.isEmpty) throw StateError('Category not found.');
+        await transaction.insert('categories', {
+          'name': newName.trim(),
+          'created_at': DateTime.now().toUtc().toIso8601String(),
+        });
+        await transaction.update('tasks', {'category': newName.trim()}, where: 'category = ?', whereArgs: [oldName]);
+        await transaction.delete('categories', where: 'name = ?', whereArgs: [oldName]);
+      });
+    });
+  }
+
+  Future<void> deleteCategory(String name) {
+    return _serialize(() async {
+      if (name.toLowerCase() == 'general') {
+        throw ArgumentError('The General category cannot be deleted.');
+      }
+      await _database.transaction((transaction) async {
+        final rows = await transaction.query('categories', where: 'name = ?', whereArgs: [name], limit: 1);
+        if (rows.isEmpty) throw StateError('Category not found.');
+        await transaction.update('tasks', {'category': 'General'}, where: 'category = ?', whereArgs: [name]);
+        await transaction.delete('categories', where: 'name = ?', whereArgs: [name]);
+      });
+    });
+  }
+
+  Future<List<Map<String, Object?>>> getTaskHistory({String? taskId, int limit = 100}) async {
+    if (limit < 1 || limit > 500) throw ArgumentError('History limit must be between 1 and 500.');
+    await _writeQueue;
+    final rows = await _database.query(
+      'task_history',
+      where: taskId == null ? null : 'task_id = ?',
+      whereArgs: taskId == null ? null : [taskId],
+      orderBy: 'id DESC',
+      limit: limit,
+    );
+    return rows.map((row) => <String, Object?>{
+      'id': row['id'],
+      'taskId': row['task_id'],
+      'action': row['action'],
+      'snapshot': jsonDecode(row['snapshot_json'] as String),
+      'createdAt': row['created_at'],
+    }).toList(growable: false);
+  }
+
+  Future<void> _ensureCategory(Transaction transaction, String name) async {
+    final rows = await transaction.query('categories', where: 'name = ?', whereArgs: [name], limit: 1);
+    if (rows.isEmpty) {
+      await transaction.insert('categories', {
+        'name': name,
+        'created_at': DateTime.now().toUtc().toIso8601String(),
+      });
+    }
+  }
+
+  Future<void> _recordHistory(Transaction transaction, Task task, String action) async {
+    await transaction.insert('task_history', {
+      'task_id': task.id,
+      'action': action,
+      'snapshot_json': jsonEncode(task.toJson()),
+      'created_at': DateTime.now().toUtc().toIso8601String(),
+    });
+    await transaction.rawDelete(
+      'DELETE FROM task_history WHERE id NOT IN (SELECT id FROM task_history ORDER BY id DESC LIMIT 2000)',
+    );
+  }
 
   Future<Object?> getDocument(String key) async {
     _validateDocumentKey(key);
@@ -430,6 +570,12 @@ class TaskRepository {
     }
   }
 
+  static void _validateCategory(String category) {
+    if (category.trim().isEmpty || category.trim().length > 40) {
+      throw ArgumentError('Category must contain 1 to 40 characters.');
+    }
+  }
+
   static void _validateTags(List<String> tags) {
     if (tags.length > 10 || tags.any((tag) => tag.trim().isEmpty || tag.trim().length > 24)) {
       throw ArgumentError('Use up to 10 tags, each 1 to 24 characters.');
@@ -445,6 +591,7 @@ class TaskRepository {
         'updated_at': task.updatedAt.toUtc().toIso8601String(),
         'due_at': task.dueAt?.toUtc().toIso8601String(),
         'tags_json': jsonEncode(task.tags),
+        'category': task.category,
         'is_completed': task.isCompleted ? 1 : 0,
       };
 
@@ -458,6 +605,7 @@ class TaskRepository {
         'dueAt': row['due_at'],
         'isCompleted': row['is_completed'] == 1,
         'tags': jsonDecode(row['tags_json'] as String),
+        'category': row['category'] ?? 'General',
       });
   Future<void> close() => _database.close();
 }
