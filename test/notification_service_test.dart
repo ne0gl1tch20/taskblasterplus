@@ -20,7 +20,7 @@ void main() {
       now: now,
       time: '07:30',
       repeat: 'daily',
-      days: 3,
+      days: 4,
     );
     expect(daily, [
       DateTime(2026, 11, 29, 7, 30),
