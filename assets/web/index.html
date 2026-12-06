@@ -526,7 +526,18 @@ input:focus,textarea:focus,select:focus{box-shadow:0 0 0 3px color-mix(in srgb,v
     $('#focusMinutes').value=cfg.focusMinutes||25;$('#breakMinutes').value=cfg.breakMinutes||5;$('#longBreakMinutes').value=cfg.longBreakMinutes||15;$('#longEvery').value=cfg.longEvery||4;
     const persist=()=>putDoc('focus.state',{mode,endAt,paused,remaining,cycle,focusMinutes:+$('#focusMinutes').value,breakMinutes:+$('#breakMinutes').value,longEvery:+$('#longEvery').value,longBreakMinutes:+$('#longBreakMinutes').value,label:$('#focusLabel').value});
     const refreshFocusHistory=async()=>{
-      await refreshFocusHistory();
+      const rawHistory=await getDoc('focus.history').catch(()=>[]);
+      const hist=(Array.isArray(rawHistory)?rawHistory:[]).filter(item=>item&&typeof item.at==='string'&&Number.isFinite(Date.parse(item.at))&&Number.isFinite(Number(item.minutes))&&Number(item.minutes)>0);
+      const now=new Date();
+      const weekStart=new Date(now.getFullYear(),now.getMonth(),now.getDate());
+      weekStart.setDate(weekStart.getDate()-((weekStart.getDay()+6)%7));
+      const totalMinutes=hist.reduce((sum,item)=>sum+Number(item.minutes),0);
+      const weekMinutes=hist.filter(item=>new Date(item.at)>=weekStart&&new Date(item.at)<=now).reduce((sum,item)=>sum+Number(item.minutes),0);
+      $('#focusSessionCount').textContent=String(hist.length);
+      $('#focusTotalMinutes').textContent=String(totalMinutes);
+      $('#focusWeekMinutes').textContent=String(weekMinutes);
+      $('#focusAverage').textContent=hist.length?'Average completed session: '+Math.round(totalMinutes/hist.length)+' minutes. Week starts Monday.':'Complete a focus session to start your statistics.';
+      $('#focusHistory').textContent=hist.slice(-8).reverse().map(x=>new Date(x.at).toLocaleString()+' · '+x.minutes+' min'+(x.label?' · '+x.label:'')).join('\\n')||'No sessions yet.';
     };
     const draw=()=>{const ms=paused?remaining:Math.max(0,new Date(endAt||0).getTime()-Date.now());$('#focusClock').textContent=formatClock(ms);if(!paused&&ms<=0){paused=true;remaining=0;endAt=null;persist();$('#focusStatus').textContent='Session complete. Take a break or start another focus block.';clearInterval(focusTick);if(mode==='focus'&&!completionRecorded){completionRecorded=true;cycle++;getDoc('focus.history').then(old=>putDoc('focus.history',[...(Array.isArray(old)?old:[]),{at:new Date().toISOString(),minutes:+$('#focusMinutes').value,label:$('#focusLabel').value}])).then(async()=>{await refreshFocusHistory();const historyText='Focus session saved.';$('#focusStatus').textContent=historyText;});}}};
     if(endAt&&!paused){remaining=Math.max(0,new Date(endAt).getTime()-Date.now());if(remaining===0)paused=true;}
@@ -535,18 +546,7 @@ input:focus,textarea:focus,select:focus{box-shadow:0 0 0 3px color-mix(in srgb,v
     $('#focusBreak').onclick=async()=>{mode='break';completionRecorded=false;remaining=(cycle>0&&cycle%Math.max(2,+$('#longEvery').value)===0?+$('#longBreakMinutes').value:+$('#breakMinutes').value)*60000;endAt=new Date(Date.now()+remaining).toISOString();paused=false;await persist();await send('notifications.timer.schedule',{id:'focus',at:endAt,title:'Break complete',body:'Your break is finished.'});$('#focusStatus').textContent=cycle>0&&cycle%Math.max(2,+$('#longEvery').value)===0?'Long break running':'Break running';draw();};
     $('#focusPause').onclick=async()=>{if(!paused&&endAt)remaining=Math.max(0,new Date(endAt).getTime()-Date.now());paused=true;await send('notifications.timer.cancel',{id:'focus'});await persist();draw();$('#focusStatus').textContent='Paused';};
     $('#focusReset').onclick=async()=>{paused=true;endAt=null;remaining=+$('#focusMinutes').value*60000;await send('notifications.timer.cancel',{id:'focus'});await persist();draw();$('#focusStatus').textContent='Reset';};
-    const rawHistory=await getDoc('focus.history').catch(()=>[]);
-    const hist=(Array.isArray(rawHistory)?rawHistory:[]).filter(item=>item&&typeof item.at==='string'&&Number.isFinite(Date.parse(item.at))&&Number.isFinite(Number(item.minutes))&&Number(item.minutes)>0);
-    const now=new Date();
-    const weekStart=new Date(now.getFullYear(),now.getMonth(),now.getDate());
-    weekStart.setDate(weekStart.getDate()-((weekStart.getDay()+6)%7));
-    const totalMinutes=hist.reduce((sum,item)=>sum+Number(item.minutes),0);
-    const weekMinutes=hist.filter(item=>new Date(item.at)>=weekStart&&new Date(item.at)<=now).reduce((sum,item)=>sum+Number(item.minutes),0);
-    $('#focusSessionCount').textContent=String(hist.length);
-    $('#focusTotalMinutes').textContent=String(totalMinutes);
-    $('#focusWeekMinutes').textContent=String(weekMinutes);
-    $('#focusAverage').textContent=hist.length?'Average completed session: '+Math.round(totalMinutes/hist.length)+' minutes. Week starts Monday.':'Complete a focus session to start your statistics.';
-    $('#focusHistory').textContent=hist.slice(-8).reverse().map(x=>new Date(x.at).toLocaleString()+' · '+x.minutes+' min'+(x.label?' · '+x.label:'')).join('\n')||'No sessions yet.';
+    await refreshFocusHistory();
   }
   function formatClock(ms){const sec=Math.max(0,Math.ceil(ms/1000));return String(Math.floor(sec/60)).padStart(2,'0')+':'+String(sec%60).padStart(2,'0');}
   async function initTools(){
