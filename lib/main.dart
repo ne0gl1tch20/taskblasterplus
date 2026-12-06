@@ -10,6 +10,7 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter/services.dart';
 import 'package:local_auth/local_auth.dart';
 import 'package:taskblasterplus/services/notification_service.dart';
+import 'package:taskblasterplus/services/update_service.dart';
 import 'package:taskblasterplus/bridge/bridge_protocol.dart';
 import 'package:taskblasterplus/modules/tasks/task.dart';
 import 'package:taskblasterplus/modules/tasks/task_repository.dart';
@@ -313,6 +314,12 @@ class _AppHostState extends State<AppHost> {
         case 'app.lock.relock':
           _unlocked = false;
           result = {'locked': true};
+          break;
+        case 'update.check':
+          result = await UpdateService.instance.check();
+          break;
+        case 'update.open':
+          result = {'opened': await UpdateService.instance.openUpdate()};
           break;
         case 'app.ping':
           result = {
