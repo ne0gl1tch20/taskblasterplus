@@ -14,6 +14,25 @@ An offline-first productivity workspace for Android and Windows.
 - **Developer Settings:** debug-build-only save inspection, bridge/storage diagnostics and rollback to the snapshot made before the last workspace restore.
 - **Settings and backups:** persistent appearance preference, JSON backup/restore, diff preview before restore and rollback. Backups include tasks, categories, module documents and task history; PIN credentials and internal rollback snapshots are excluded.
 
+## Update channels
+
+Settings includes a manual **Check for updates** action. The channel is selected from the actual Flutter build mode, not a user-editable preference:
+
+- Debug builds inspect GitHub prereleases tagged `debug-vMAJOR.MINOR.PATCH`.
+- Release builds inspect the latest stable GitHub release tagged `vMAJOR.MINOR.PATCH`.
+- Debug builds never select stable releases, and release builds never select prereleases.
+- The updater selects the current platform's expected asset name and opens its HTTPS download URL. If the asset is absent, it opens the release page instead.
+- Update checks are optional and do not affect offline app use. No background polling or silent installation occurs.
+
+### Publishing a debug preview
+
+Run **Actions → Publish Debug Preview → Run workflow** and enter a semantic version such as `0.1.1`. The workflow builds both platforms before publishing a prerelease with these assets:
+
+- `taskblasterplus-android-debug.apk`
+- `taskblasterplus-windows-debug.zip`
+
+Stable release publishing remains a deliberate release process. Publish a stable GitHub release with tag `vMAJOR.MINOR.PATCH` and platform assets named `taskblasterplus-android-release.apk` and `taskblasterplus-windows-release.msix`. Production signing and upgrade-install verification must be completed before distributing stable binaries. The updater only opens a download; the operating system handles installation and confirmation.
+
 ## Platform notes
 
 - Android minimum SDK is 24. The build setup enables Java 17 core-library desugaring and registers scheduled-notification boot receivers. Allow notifications in Android settings. Exact alarms may require a separate system permission; inexact scheduling is used when exact access is denied.
