@@ -591,3 +591,19 @@ A feature is complete only when:
 - Default appearance is **System default**. The HTML interface must follow the Android/Windows system color preference at startup and respond when the system preference changes. Explicit Light and Dark selections remain persistent overrides.
 - The workspace connection indicator must verify the native Dart bridge with `app.ping` before reporting a connected/saved state. A failed ping must be reported as **Disconnected** with a useful diagnostic rather than being confused with a storage failure.
 - Acceptance checks: fresh install follows the OS theme; changing the OS theme updates the UI while System default is selected; Light/Dark overrides remain stable; bridge ping succeeds before the UI reports connected; bridge failure produces a clear diagnostic and does not imply that internet access is required.
+
+
+## 19. Update channels — 2026-12-06
+
+**Implemented:** Settings now exposes a manual update check through the Dart bridge. `UpdateService` reads the installed package version, chooses its channel from Flutter's actual build mode, queries GitHub Releases, compares semantic versions and selects a platform-specific HTTPS asset when present. The user explicitly opens the download; the app does not silently install or replace itself.
+
+- Debug builds only consider prereleases tagged `debug-vMAJOR.MINOR.PATCH`.
+- Release builds only consider stable releases tagged `vMAJOR.MINOR.PATCH`.
+- Debug assets: `taskblasterplus-android-debug.apk` and `taskblasterplus-windows-debug.zip`.
+- Stable assets: `taskblasterplus-android-release.apk` and `taskblasterplus-windows-release.msix`.
+- A manual **Publish Debug Preview** workflow builds both debug targets and publishes a prerelease only after both jobs succeed.
+- Invalid release tags are ignored. Network failures are surfaced to the user and do not affect offline app use.
+- Version comparison has automated unit tests. CI must still pass on the final commit, and actual update installation must be manually verified on Android and Windows.
+- Stable release signing and publishing remain manual until production signing credentials and upgrade-install checks are configured. Do not distribute unsigned or development-signed binaries as production releases.
+
+**Acceptance checks still required:** run the debug-preview publishing workflow with a test version; confirm debug installs discover only that prerelease; confirm a release-mode build discovers only stable releases; verify the platform asset link; test Android APK upgrade signature continuity; test Windows MSIX upgrade identity/signature continuity; verify no-update, missing-asset, rate-limit and offline error states.
