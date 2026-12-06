@@ -9,6 +9,7 @@ if not manifest.exists():
 
 xml = manifest.read_text(encoding="utf-8")
 permissions = [
+    'android.permission.INTERNET',
     'android.permission.POST_NOTIFICATIONS',
     'android.permission.RECEIVE_BOOT_COMPLETED',
     'android.permission.SCHEDULE_EXACT_ALARM',
@@ -119,4 +120,4 @@ for activity in (android / "app" / "src" / "main" / "kotlin").rglob("MainActivit
     source = source.replace(": FlutterActivity()", ": FlutterFragmentActivity()")
     activity.write_text(source, encoding="utf-8")
 
-print("Android notification, exact-alarm, desugaring and biometric host setup applied.")
+print("Android internet, notification, exact-alarm, desugaring and biometric host setup applied.")
