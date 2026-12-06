@@ -21,7 +21,7 @@ class UpdateService {
     final package = await PackageInfo.fromPlatform();
     final currentVersion = package.version;
     final isDebug = kDebugMode;
-    final endpoint = isDebug ? '$_releasesEndpoint?per_page=30' : '$_releasesEndpoint/latest';
+    final endpoint = '$_releasesEndpoint?per_page=30';
 
     final client = HttpClient()..connectionTimeout = const Duration(seconds: 8);
     try {
