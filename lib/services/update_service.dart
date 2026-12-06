@@ -25,7 +25,7 @@ class UpdateService {
     final package = await PackageInfo.fromPlatform();
     final currentVersion = package.version;
     final isDebug = kDebugMode;
-    final endpoint = '$_releasesEndpoint?per_page=30';
+    final endpoint = '$_releasesEndpoint?per_page=100';
 
     final client = HttpClient()..connectionTimeout = const Duration(seconds: 8);
     try {
@@ -142,7 +142,7 @@ class UpdateService {
     required bool debug,
   }) {
     final tag = release['tag_name'];
-    if (tag is! String) return false;
+    if (tag is! String || release['draft'] == true) return false;
     final prerelease = release['prerelease'] == true;
     final channelMatches = debug
         ? prerelease && tag.startsWith('debug-v')
