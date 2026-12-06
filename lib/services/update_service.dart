@@ -52,9 +52,10 @@ class UpdateService {
         final tag = release['tag_name'];
         final prerelease = release['prerelease'] == true;
         if (tag is! String) return false;
-        return isDebug
+        final channelMatches = isDebug
             ? prerelease && tag.startsWith('debug-v')
             : !prerelease && tag.startsWith('v');
+        return channelMatches && _isSupportedVersionTag(tag, isDebug);
       }).toList()
         ..sort((a, b) => compareVersions(
               _versionFromTag(b['tag_name'] as String, isDebug),
@@ -133,6 +134,15 @@ class UpdateService {
       if (asset['name'] == expected) return asset;
     }
     return null;
+  }
+
+  static bool _isSupportedVersionTag(String tag, bool debug) {
+    try {
+      _versionParts(_versionFromTag(tag, debug));
+      return true;
+    } on FormatException {
+      return false;
+    }
   }
 
   static String _versionFromTag(String tag, bool debug) {
