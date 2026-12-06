@@ -610,3 +610,11 @@ A feature is complete only when:
 
 
 **Updater hardening addendum (2026-12-06):** Android runner generation now adds `android.permission.INTERNET` to the main manifest so the opt-in updater also works in release builds. Build and Validate workflows cancel stale runs on newer commits to avoid wasting CI capacity. The final commit's CI status is tracked separately; do not infer success from an earlier commit.
+
+## 20. Updater and Focus polish — 2026-12-06
+
+- Added direct tests for debug/stable release isolation, draft release rejection, strict semantic-version tags and Android/Windows package-name selection.
+- Update discovery now examines up to 100 releases, excludes drafts and rejects prerelease suffixes for stable tags. The version parser accepts Flutter build metadata (for example `0.1.0+12`) but compares the three numeric version components.
+- Debug preview publishing stamps both platform builds with the requested `MAJOR.MINOR.PATCH` and the same GitHub Actions run number. This is necessary because the updater compares the installed package version against the release tag; without stamping, an installed preview could repeatedly offer itself.
+- Focus now has a responsive animated circular progress ring, a visible Focus/Break label and a persisted total duration so the ring remains correct after pause, resume and app restart. Reduced-motion preferences continue to disable CSS animation and transitions.
+- The updater remains manual and download-only. It does not silently install packages. Stable production signing and in-place upgrade checks remain open.
