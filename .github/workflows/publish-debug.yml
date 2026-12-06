@@ -24,6 +24,8 @@ jobs:
       - name: Validate preview version
         shell: bash
         run: '[[ "${{ inputs.version }}" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "Version must be MAJOR.MINOR.PATCH"; exit 1; }'
+      - name: Stamp package version
+        run: python tool/set_build_version.py "${{ inputs.version }}" "${{ github.run_number }}"
       - name: Generate Android runner
         run: flutter create --platforms=android --project-name taskblasterplus .
       - name: Configure Android host
@@ -49,6 +51,11 @@ jobs:
         with:
           channel: stable
           cache: true
+      - name: Validate and stamp package version
+        shell: bash
+        run: |
+          [[ "${{ inputs.version }}" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "Version must be MAJOR.MINOR.PATCH"; exit 1; }
+          python tool/set_build_version.py "${{ inputs.version }}" "${{ github.run_number }}"
       - name: Generate Windows runner
         run: flutter create --platforms=windows --project-name taskblasterplus .
       - name: Configure Windows host
