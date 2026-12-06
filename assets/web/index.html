@@ -537,7 +537,7 @@ input:focus,textarea:focus,select:focus{box-shadow:0 0 0 3px color-mix(in srgb,v
       $('#focusTotalMinutes').textContent=String(totalMinutes);
       $('#focusWeekMinutes').textContent=String(weekMinutes);
       $('#focusAverage').textContent=hist.length?'Average completed session: '+Math.round(totalMinutes/hist.length)+' minutes. Week starts Monday.':'Complete a focus session to start your statistics.';
-      $('#focusHistory').textContent=hist.slice(-8).reverse().map(x=>new Date(x.at).toLocaleString()+' · '+x.minutes+' min'+(x.label?' · '+x.label:'')).join('\\n')||'No sessions yet.';
+      $('#focusHistory').textContent=hist.slice(-8).reverse().map(x=>new Date(x.at).toLocaleString()+' · '+x.minutes+' min'+(x.label?' · '+x.label:'')).join('\n')||'No sessions yet.';
     };
     const draw=()=>{const ms=paused?remaining:Math.max(0,new Date(endAt||0).getTime()-Date.now());$('#focusClock').textContent=formatClock(ms);if(!paused&&ms<=0){paused=true;remaining=0;endAt=null;persist();$('#focusStatus').textContent='Session complete. Take a break or start another focus block.';clearInterval(focusTick);if(mode==='focus'&&!completionRecorded){completionRecorded=true;cycle++;getDoc('focus.history').then(old=>putDoc('focus.history',[...(Array.isArray(old)?old:[]),{at:new Date().toISOString(),minutes:+$('#focusMinutes').value,label:$('#focusLabel').value}])).then(async()=>{await refreshFocusHistory();const historyText='Focus session saved.';$('#focusStatus').textContent=historyText;});}}};
     if(endAt&&!paused){remaining=Math.max(0,new Date(endAt).getTime()-Date.now());if(remaining===0)paused=true;}
