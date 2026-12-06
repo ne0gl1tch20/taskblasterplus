@@ -21,11 +21,8 @@ jobs:
         with:
           channel: stable
           cache: true
-      - name: Validate preview version
-        shell: bash
-        run: '[[ "${{ inputs.version }}" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "Version must be MAJOR.MINOR.PATCH"; exit 1; }'
       - name: Stamp package version
-        run: python tool/set_build_version.py "${{ inputs.version }}" "${{ github.run_number }}"
+        run: python tool/set_build_version.py "\${{ inputs.version }}" "\${{ github.run_number }}"
       - name: Generate Android runner
         run: flutter create --platforms=android --project-name taskblasterplus .
       - name: Configure Android host
@@ -51,53 +48,10 @@ jobs:
         with:
           channel: stable
           cache: true
-      - name: Validate and stamp package version
+      - name: Stamp package version
         shell: pwsh
         run: |
-          if ("${{ inputs.version }}" -notmatch '^\d+\.\d+\.\d+      - name: Generate Windows runner
-        run: flutter create --platforms=windows --project-name taskblasterplus .
-      - name: Configure Windows host
-        run: python tool/prepare_windows.py
-      - name: Build Windows debug app
-        run: |
-          flutter pub get
-          flutter build windows --debug
-      - name: Package Windows debug ZIP
-        shell: pwsh
-        run: Compress-Archive -Path build/windows/x64/runner/Debug/* -DestinationPath taskblasterplus-windows-debug.zip
-      - uses: actions/upload-artifact@v4
-        with:
-          name: taskblasterplus-windows-debug
-          path: taskblasterplus-windows-debug.zip
-          retention-days: 1
-
-  publish:
-    name: Publish channel-matched preview
-    needs: [android, windows]
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/download-artifact@v4
-        with:
-          name: taskblasterplus-android-debug
-          path: release-assets
-      - name: Rename Android asset
-        run: mv release-assets/app-debug.apk release-assets/taskblasterplus-android-debug.apk
-      - uses: actions/download-artifact@v4
-        with:
-          name: taskblasterplus-windows-debug
-          path: release-assets
-      - name: Publish GitHub prerelease
-        uses: softprops/action-gh-release@v2
-        with:
-          tag_name: debug-v${{ inputs.version }}
-          name: TaskBlasterPlus Debug Preview v${{ inputs.version }}
-          prerelease: true
-          generate_release_notes: true
-          files: |
-            release-assets/taskblasterplus-android-debug.apk
-            release-assets/taskblasterplus-windows-debug.zip
-) { throw "Version must be MAJOR.MINOR.PATCH" }
-          python tool/set_build_version.py "${{ inputs.version }}" "${{ github.run_number }}"
+          python tool/set_build_version.py "\${{ inputs.version }}" "\${{ github.run_number }}"
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Generate Windows runner
         run: flutter create --platforms=windows --project-name taskblasterplus .
@@ -134,8 +88,8 @@ jobs:
       - name: Publish GitHub prerelease
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: debug-v${{ inputs.version }}
-          name: TaskBlasterPlus Debug Preview v${{ inputs.version }}
+          tag_name: debug-v\${{ inputs.version }}
+          name: TaskBlasterPlus Debug Preview v\${{ inputs.version }}
           prerelease: true
           generate_release_notes: true
           files: |
