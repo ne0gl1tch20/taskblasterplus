@@ -39,6 +39,13 @@ void main() {
         ),
         isFalse,
       );
+      expect(
+        UpdateService.isReleaseForChannel(
+          {'tag_name': 'v0.3.0', 'prerelease': false, 'draft': true},
+          debug: false,
+        ),
+        isFalse,
+      );
     });
 
     test('selects the expected package for every channel and platform', () {
