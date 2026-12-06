@@ -55,13 +55,7 @@ class UpdateService {
               : <Map<String, dynamic>>[];
 
       final candidates = releases.where((release) {
-        final tag = release['tag_name'];
-        final prerelease = release['prerelease'] == true;
-        if (tag is! String) return false;
-        final channelMatches = isDebug
-            ? prerelease && tag.startsWith('debug-v')
-            : !prerelease && tag.startsWith('v');
-        return channelMatches && _isSupportedVersionTag(tag, isDebug);
+        return isReleaseForChannel(release, debug: isDebug);
       }).toList()
         ..sort((a, b) => compareVersions(
               _versionFromTag(b['tag_name'] as String, isDebug),
@@ -133,17 +127,41 @@ class UpdateService {
     List<Map<String, dynamic>> assets,
     bool isDebug,
   ) {
-    final platform = Platform.isAndroid ? 'android' : 'windows';
-    final channelSuffix = isDebug ? 'debug' : 'release';
-    final expected = platform == 'android'
-        ? 'taskblasterplus-android-$channelSuffix.apk'
-        : isDebug
-            ? 'taskblasterplus-windows-debug.zip'
-            : 'taskblasterplus-windows-release.msix';
+    final expected = expectedAssetName(
+      debug: isDebug,
+      android: Platform.isAndroid,
+    );
     for (final asset in assets) {
       if (asset['name'] == expected) return asset;
     }
     return null;
+  }
+
+  static bool isReleaseForChannel(
+    Map<String, dynamic> release, {
+    required bool debug,
+  }) {
+    final tag = release['tag_name'];
+    if (tag is! String) return false;
+    final prerelease = release['prerelease'] == true;
+    final channelMatches = debug
+        ? prerelease && tag.startsWith('debug-v')
+        : !prerelease && tag.startsWith('v');
+    return channelMatches && _isSupportedVersionTag(tag, debug);
+  }
+
+  static String expectedAssetName({
+    required bool debug,
+    required bool android,
+  }) {
+    if (android) {
+      return debug
+          ? 'taskblasterplus-android-debug.apk'
+          : 'taskblasterplus-android-release.apk';
+    }
+    return debug
+        ? 'taskblasterplus-windows-debug.zip'
+        : 'taskblasterplus-windows-release.msix';
   }
 
   static bool _isSupportedVersionTag(String tag, bool debug) {
