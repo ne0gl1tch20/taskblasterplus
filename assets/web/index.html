@@ -73,6 +73,62 @@
 .result-score{font-size:32px;font-weight:850;letter-spacing:-.05em}
 @media(prefers-reduced-motion:no-preference){.module-card{transition:transform .2s,box-shadow .2s}.module-card:hover{transform:translateY(-2px);box-shadow:0 15px 38px #0002}}
 @media(max-width:560px){.nav-item{flex:0 0 auto;padding:0 12px;font-size:11px}.module-heading{margin-top:8px}.module-grid{grid-template-columns:1fr}.module-card{padding:16px}}
+
+/* TaskBlasterPlus motion system */
+:root{--motion-standard:cubic-bezier(.2,.75,.25,1);--motion-emphasized:cubic-bezier(.2,0,0,1);--motion-spring:cubic-bezier(.2,1.35,.35,1)}
+html{scroll-behavior:smooth}
+body{transition:background-color .28s var(--motion-standard),color .28s var(--motion-standard)}
+.app{animation:app-arrive .48s var(--motion-emphasized) both}
+@keyframes app-arrive{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:translateY(0)}}
+.primary-nav{transition:background .25s,border-color .25s,box-shadow .25s,transform .35s var(--motion-emphasized)}
+.nav-item{position:relative;isolation:isolate;overflow:hidden;transition:background .24s,color .24s,transform .22s var(--motion-spring)}
+.nav-item.active{animation:nav-pop .34s var(--motion-spring)}
+@keyframes nav-pop{0%{transform:scale(.94)}65%{transform:scale(1.035)}100%{transform:scale(1)}}
+#taskView,#moduleView{transform-origin:50% 0}
+#taskView.page-enter,#moduleView.page-enter{animation:page-enter .34s var(--motion-emphasized) both}
+@keyframes page-enter{from{opacity:0;transform:translateY(12px) scale(.992);filter:blur(2px)}to{opacity:1;transform:translateY(0) scale(1);filter:blur(0)}}
+.task-list{perspective:900px}
+.task{transform-origin:50% 100%;will-change:transform,opacity;transition:transform .24s var(--motion-standard),opacity .22s,border-color .24s,box-shadow .24s}
+.task.stagger-in{animation:task-arrive .42s var(--motion-emphasized) both;animation-delay:var(--stagger,0ms)}
+@keyframes task-arrive{from{opacity:0;transform:translateY(13px) scale(.975)}to{opacity:1;transform:translateY(0) scale(1)}}
+.task.completed{animation:task-complete .34s var(--motion-standard)}
+@keyframes task-complete{0%{transform:scale(1)}45%{transform:scale(1.012)}100%{transform:scale(1)}}
+.check{transition:background .2s,border-color .2s,transform .25s var(--motion-spring)}
+.check:checked{transform:scale(1.08)}
+.check:checked:after{animation:check-draw .2s var(--motion-spring) both}
+@keyframes check-draw{from{opacity:0;transform:scale(.4) rotate(-25deg)}to{opacity:1;transform:scale(1) rotate(0)}}
+.progress-fill{position:relative;overflow:hidden}
+.progress-fill:after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 15%,#ffffff55 48%,transparent 78%);transform:translateX(-110%);animation:progress-glint 1.1s .15s ease-out}
+@keyframes progress-glint{to{transform:translateX(110%)}}
+.primary,.secondary,.icon-btn,.mini,.filter,.module-tabs button,.close{transition:transform .2s var(--motion-spring),background-color .2s,border-color .2s,box-shadow .2s,color .2s}
+.primary:hover{box-shadow:0 7px 18px color-mix(in srgb,var(--primary) 24%,transparent);transform:translateY(-1px)}
+.primary:active,.secondary:active,.icon-btn:active,.mini:active,.filter:active{transform:scale(.95)}
+button{ -webkit-tap-highlight-color:transparent}
+button.ripple-host{position:relative;overflow:hidden}
+.motion-ripple{position:absolute;border-radius:50%;pointer-events:none;background:currentColor;opacity:.14;transform:scale(0);animation:ripple-out .55s ease-out forwards}
+@keyframes ripple-out{to{transform:scale(1);opacity:0}}
+dialog{opacity:0;transform:translateY(20px) scale(.97);transition:opacity .22s,transform .3s var(--motion-emphasized),overlay .3s allow-discrete,display .3s allow-discrete}
+dialog[open]{opacity:1;transform:translateY(0) scale(1);animation:dialog-enter .32s var(--motion-spring) both}
+@keyframes dialog-enter{0%{opacity:0;transform:translateY(22px) scale(.96)}70%{opacity:1;transform:translateY(-2px) scale(1.008)}100%{transform:translateY(0) scale(1)}}
+dialog::backdrop{transition:background .25s,backdrop-filter .25s}
+.toast{transition:opacity .24s,transform .34s var(--motion-spring)}
+.toast.show{animation:toast-pop .34s var(--motion-spring)}
+@keyframes toast-pop{0%{transform:translate(-50%,18px) scale(.96)}70%{transform:translate(-50%,-2px) scale(1.015)}100%{transform:translate(-50%,0) scale(1)}}
+.module-card,.question-card,.stat,.hero,.progress-wrap{transition:transform .24s var(--motion-standard),box-shadow .24s,border-color .24s,background-color .24s}
+.module-card:hover,.question-card:hover{transform:translateY(-2px);box-shadow:0 12px 30px #00000012}
+.module-tabs button.active{animation:chip-select .25s var(--motion-spring)}
+@keyframes chip-select{50%{transform:scale(1.045)}}
+input,textarea,select{transition:border-color .2s,box-shadow .2s,background-color .2s}
+input:focus,textarea:focus,select:focus{box-shadow:0 0 0 3px color-mix(in srgb,var(--primary) 16%,transparent)}
+.empty{animation:empty-arrive .42s var(--motion-emphasized) both}
+.empty .symbol{display:inline-block;animation:empty-float 3.2s ease-in-out infinite}
+@keyframes empty-arrive{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+@keyframes empty-float{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-5px) rotate(3deg)}}
+@media(prefers-reduced-motion:reduce){
+ *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+ .motion-ripple{display:none!important}
+}
+
 </style>
 </head>
 <body>
@@ -584,6 +640,51 @@
   });
   $('#todayLabel').textContent = new Date().toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric'});
   getDoc('settings.theme').then(theme=>applyTheme(theme || 'system')).catch(()=>applyTheme('system'));
+
+  // Lightweight motion orchestration. State and persistence remain Dart-owned.
+  const motionReduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+  function animatePage(target){
+    if(!target || motionReduced.matches)return;
+    target.classList.remove('page-enter');
+    void target.offsetWidth;
+    target.classList.add('page-enter');
+    target.addEventListener('animationend',()=>target.classList.remove('page-enter'),{once:true});
+  }
+  const taskMotionObserver = new MutationObserver(records=>{
+    for(const record of records){
+      record.addedNodes.forEach((node,index)=>{
+        if(node.nodeType!==1)return;
+        const cards=node.matches?.('.task')?[node]:[...(node.querySelectorAll?.('.task')||[])];
+        cards.forEach((card,i)=>{
+          card.classList.remove('stagger-in');
+          card.style.setProperty('--stagger',Math.min(index+i,8)*42+'ms');
+          void card.offsetWidth;
+          card.classList.add('stagger-in');
+        });
+      });
+    }
+  });
+  if(taskList)taskMotionObserver.observe(taskList,{childList:true});
+  document.addEventListener('click',event=>{
+    const button=event.target.closest('button');
+    if(!button||motionReduced.matches||button.disabled)return;
+    const rect=button.getBoundingClientRect();
+    const diameter=Math.max(rect.width,rect.height)*1.65;
+    const ripple=document.createElement('span');
+    ripple.className='motion-ripple';
+    ripple.style.width=ripple.style.height=diameter+'px';
+    ripple.style.left=(event.clientX-rect.left-diameter/2)+'px';
+    ripple.style.top=(event.clientY-rect.top-diameter/2)+'px';
+    button.classList.add('ripple-host');
+    button.appendChild(ripple);
+    ripple.addEventListener('animationend',()=>ripple.remove(),{once:true});
+  },{passive:true});
+  const pageMotionObserver=new MutationObserver(()=>{
+    const visible=currentPage==='tasks'?$('#taskView'):$('#moduleView');
+    if(visible&&!visible.hidden)animatePage(visible);
+  });
+  [$('#taskView'),$('#moduleView')].filter(Boolean).forEach(node=>pageMotionObserver.observe(node,{attributes:true,attributeFilter:['hidden']}));
+
   refresh();
 })();
 </script>
