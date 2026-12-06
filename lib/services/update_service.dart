@@ -18,6 +18,10 @@ class UpdateService {
   String get channel => kDebugMode ? 'debug' : 'release';
 
   Future<Map<String, Object?>> check() async {
+    _pendingUpdateUri = null;
+    if (!Platform.isAndroid && !Platform.isWindows) {
+      throw UnsupportedError('Update checks are supported on Android and Windows only.');
+    }
     final package = await PackageInfo.fromPlatform();
     final currentVersion = package.version;
     final isDebug = kDebugMode;
@@ -40,7 +44,9 @@ class UpdateService {
         );
       }
 
-      final body = await response.transform(utf8.decoder).join();
+      final body = await response.transform(utf8.decoder).join().timeout(
+        const Duration(seconds: 10),
+      );
       final decoded = jsonDecode(body);
       final releases = decoded is List
           ? decoded.whereType<Map<String, dynamic>>().toList()
@@ -115,7 +121,11 @@ class UpdateService {
 
   Future<bool> openUpdate() async {
     final uri = _pendingUpdateUri;
-    if (uri == null || !uri.hasScheme || uri.scheme != 'https') return false;
+    if (uri == null ||
+        uri.scheme != 'https' ||
+        !['github.com', 'objects.githubusercontent.com'].contains(uri.host)) {
+      return false;
+    }
     return launchUrl(uri, mode: LaunchMode.externalApplication);
   }
 
