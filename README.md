@@ -31,7 +31,7 @@ Run **Actions → Publish Debug Preview → Run workflow** and enter a semantic 
 - `taskblasterplus-android-debug.apk`
 - `taskblasterplus-windows-debug.zip`
 
-Stable release publishing remains a deliberate release process. Publish a stable GitHub release with tag `vMAJOR.MINOR.PATCH` and platform assets named `taskblasterplus-android-release.apk` and `taskblasterplus-windows-release.msix`. Production signing and upgrade-install verification must be completed before distributing stable binaries. The updater only opens a download; the operating system handles installation and confirmation.
+Stable release publishing remains a deliberate release process. Publish a stable GitHub release with tag `vMAJOR.MINOR.PATCH` and platform assets named `taskblasterplus-android-release.apk` and `taskblasterplus-windows-release.msix`. Production signing and upgrade-install verification must be completed before distributing stable binaries. The updater only opens a download; the operating system handles installation and confirmation. CI-generated Android debug APKs use the runner's debug signing identity, so they are preview builds and are not guaranteed to upgrade a locally built APK. Keep a backup before testing preview installs. Stable APKs/MSIX packages must retain the same production signing identity across versions for in-place upgrades.
 
 ## Platform notes
 
