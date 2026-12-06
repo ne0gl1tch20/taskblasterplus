@@ -8,7 +8,7 @@ An offline-first productivity workspace for Android and Windows.
 
 - **Tasks:** SQLite-backed task CRUD, priorities, due dates and times, tags, managed categories, search, sorting, filters, progress and task history (up to 2,000 audit entries).
 - **Quiz Studio:** paste reviewer notes, generate a copyable external-AI prompt, import versioned JSON, validate and preview questions, save quizzes, take quizzes, grade supported formats locally and review attempts.
-- **Focus:** configurable Pomodoro focus/break cycles with saved timer state, session history and OS timer notifications.
+- **Focus:** configurable Pomodoro focus/break cycles with saved timer state, a responsive animated progress ring, session statistics and recent history, plus OS timer notifications.
 - **Tools:** stopwatch with laps, persistent countdown and alarms. Alarms support once, daily and weekdays, plus in-app Snooze 5 min, Dismiss and Delete controls. Android schedules notifications through the OS, requests notification/exact-alarm permission and falls back to inexact timing when exact access is denied. Windows uses scheduled one-shot notifications refreshed over a rolling 14-day horizon whenever the app opens.
 - **App lock:** optional PIN stored as a platform secure-storage verifier, launch lock, five-minute inactivity relock, temporary lockout after repeated failed attempts, Android biometric unlock and Windows Hello. The app lock is a privacy barrier, not database encryption.
 - **Developer Settings:** debug-build-only save inspection, bridge/storage diagnostics and rollback to the snapshot made before the last workspace restore.
@@ -26,7 +26,7 @@ Settings includes a manual **Check for updates** action. The channel is selected
 
 ### Publishing a debug preview
 
-Run **Actions → Publish Debug Preview → Run workflow** and enter a semantic version such as `0.1.1`. The workflow builds both platforms before publishing a prerelease with these assets:
+Run **Actions → Publish Debug Preview → Run workflow** and enter a semantic version such as `0.1.1`. The workflow stamps both packages with the supplied semantic version and a shared CI build number, builds both platforms, then publishes a prerelease with these assets:
 
 - `taskblasterplus-android-debug.apk`
 - `taskblasterplus-windows-debug.zip`
@@ -42,7 +42,7 @@ Stable release publishing remains a deliberate release process. Publish a stable
 
 ## Verification status
 
-CI verification is in progress after the category, history, backup-preview, biometric and OS-notification additions. Do not treat the app as release-ready until formatting, analysis, tests, Android/Windows builds and device-level checks pass. Real Android biometric/notification behavior and Windows Hello/MSIX notification behavior still require manual device verification.
+The update-channel filter, version parser, platform asset selection and build-version stamper are covered by CI checks. Android/Windows builds and device-level checks must still pass before distribution. Do not treat the app as release-ready until actual Android biometric/notification behavior, Windows Hello/MSIX notification behavior, clean-install and upgrade behavior are manually verified. Real Android biometric/notification behavior and Windows Hello/MSIX notification behavior still require manual device verification.
 
 ## Development
 
