@@ -1,0 +1,90 @@
+name: Publish Debug Preview
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Semantic version without the debug-v prefix (for example 0.1.1)
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  android:
+    name: Build debug APK
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - name: Generate Android runner
+        run: flutter create --platforms=android --project-name taskblasterplus .
+      - name: Configure Android host
+        run: python tool/prepare_android.py
+      - name: Build debug APK
+        run: |
+          flutter pub get
+          flutter build apk --debug
+      - uses: actions/upload-artifact@v4
+        with:
+          name: taskblasterplus-android-debug
+          path: build/app/outputs/flutter-apk/app-debug.apk
+          retention-days: 1
+
+  windows:
+    name: Build Windows debug ZIP
+    runs-on: windows-latest
+    env:
+      CXXFLAGS: /D_SILENCE_EXPERIMENTAL_COROUTINE_DEPRECATION_WARNINGS
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - name: Generate Windows runner
+        run: flutter create --platforms=windows --project-name taskblasterplus .
+      - name: Configure Windows host
+        run: python tool/prepare_windows.py
+      - name: Build Windows debug app
+        run: |
+          flutter pub get
+          flutter build windows --debug
+      - name: Package Windows debug ZIP
+        shell: pwsh
+        run: Compress-Archive -Path build/windows/x64/runner/Debug/* -DestinationPath taskblasterplus-windows-debug.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: taskblasterplus-windows-debug
+          path: taskblasterplus-windows-debug.zip
+          retention-days: 1
+
+  publish:
+    name: Publish channel-matched preview
+    needs: [android, windows]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: taskblasterplus-android-debug
+          path: release-assets
+      - name: Rename Android asset
+        run: mv release-assets/app-debug.apk release-assets/taskblasterplus-android-debug.apk
+      - uses: actions/download-artifact@v4
+        with:
+          name: taskblasterplus-windows-debug
+          path: release-assets
+      - name: Publish GitHub prerelease
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: debug-v${{ inputs.version }}
+          name: TaskBlasterPlus Debug Preview v${{ inputs.version }}
+          prerelease: true
+          generate_release_notes: true
+          files: |
+            release-assets/taskblasterplus-android-debug.apk
+            release-assets/taskblasterplus-windows-debug.zip
