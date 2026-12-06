@@ -583,7 +583,7 @@ A feature is complete only when:
 
 **Remaining verification:** CI formatting, analysis, tests, APK build, Windows build/MSIX packaging and bundled HTML validation must all pass on the final commit. Real-device checks for Android biometric unlock, notification delivery/reboot behavior and Windows Hello/MSIX notification delivery remain pending. The app lock is a privacy barrier, not database encryption. Keep platform acceptance checkboxes open until those checks pass.
 
-**Known limitations still open:** alarms currently alert only while the app is open and are not OS-scheduled; biometric/Windows Hello unlock is not implemented; task activity history is not implemented; categories are currently simple task tags rather than a separate managed category entity; import preview/diff and task-history browsing remain outstanding; and Windows/Android manual checks have not been completed. The app lock is a privacy barrier, not database encryption. Automated validation passed on commit `da5b96f49792886739419ec8412591292ecbc126`: Dart formatting, Flutter analysis, 16 automated tests and bundled HTML/JavaScript validation all succeeded. Android APK and Windows debug package builds are still running; device/desktop manual checks remain pending. Keep milestone checkboxes open until their platform acceptance checks pass.
+**Known limitations and remaining verification:** the feature list above is the current implemented scope, not a claim that every platform acceptance check has passed. The app lock is a privacy barrier, not database encryption. Windows scheduled notifications require the signed MSIX package; the ZIP debug build does not have package identity. Real Android biometric/notification behavior, Windows Hello/MSIX notification behavior, clean-install and upgrade behavior still need manual verification. Stable update publishing and production signing are not configured. Keep milestone checkboxes open until automated and platform acceptance checks pass.
 
 
 ## 18. Post-install feedback — 2026-11-28
@@ -607,3 +607,6 @@ A feature is complete only when:
 - Stable release signing and publishing remain manual until production signing credentials and upgrade-install checks are configured. Do not distribute unsigned or development-signed binaries as production releases.
 
 **Acceptance checks still required:** run the debug-preview publishing workflow with a test version; confirm debug installs discover only that prerelease; confirm a release-mode build discovers only stable releases; verify the platform asset link; test Android APK upgrade signature continuity; test Windows MSIX upgrade identity/signature continuity; verify no-update, missing-asset, rate-limit and offline error states.
+
+
+**Updater hardening addendum (2026-12-06):** Android runner generation now adds `android.permission.INTERNET` to the main manifest so the opt-in updater also works in release builds. Build and Validate workflows cancel stale runs on newer commits to avoid wasting CI capacity. The final commit's CI status is tracked separately; do not infer success from an earlier commit.
