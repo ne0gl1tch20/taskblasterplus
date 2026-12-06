@@ -22,7 +22,7 @@ jobs:
           channel: stable
           cache: true
       - name: Stamp package version
-        run: python tool/set_build_version.py "\${{ inputs.version }}" "\${{ github.run_number }}"
+        run: python tool/set_build_version.py "${{ inputs.version }}" "${{ github.run_number }}"
       - name: Generate Android runner
         run: flutter create --platforms=android --project-name taskblasterplus .
       - name: Configure Android host
@@ -51,7 +51,7 @@ jobs:
       - name: Stamp package version
         shell: pwsh
         run: |
-          python tool/set_build_version.py "\${{ inputs.version }}" "\${{ github.run_number }}"
+          python tool/set_build_version.py "${{ inputs.version }}" "${{ github.run_number }}"
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Generate Windows runner
         run: flutter create --platforms=windows --project-name taskblasterplus .
@@ -88,8 +88,8 @@ jobs:
       - name: Publish GitHub prerelease
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: debug-v\${{ inputs.version }}
-          name: TaskBlasterPlus Debug Preview v\${{ inputs.version }}
+          tag_name: debug-v${{ inputs.version }}
+          name: TaskBlasterPlus Debug Preview v${{ inputs.version }}
           prerelease: true
           generate_release_notes: true
           files: |
