@@ -189,8 +189,18 @@ class UpdateService {
   }
 
   static List<int> _versionParts(String value) {
-    final clean = value.split('+').first.split('-').first;
-    final match = RegExp(r'^(\d+)\.(\d+)\.(\d+)$').firstMatch(clean);
+    final match = RegExp(r'^(\d+)\.(\d+)\.(\d+)(?:\+\d+)?
+    if (match == null) {
+      throw FormatException('Unsupported app version: $value');
+    }
+    return [
+      int.parse(match.group(1)!),
+      int.parse(match.group(2)!),
+      int.parse(match.group(3)!),
+    ];
+  }
+}
+).firstMatch(value);
     if (match == null) {
       throw FormatException('Unsupported app version: $value');
     }
